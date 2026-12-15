@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191a1c">
+<title>Expedition 0 · Flipper Zero · 128×64</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#34363b 0%,#1d1e22 55%,#111214 100%);color:#242124;user-select:none;overflow:hidden}
+body:before{content:"";position:absolute;inset:0;background:radial-gradient(#0003 .8px,transparent 1px);background-size:5px 5px}
+.unit{--u:1px;position:relative;font-size:var(--u);width:203em;height:92em;border-radius:13em 20em 20em 13em;background:linear-gradient(151deg,#eeede7 3%,#e0dfd9 85%);box-shadow:inset .25em .6em .5em #fff9,inset -.5em -.6em .8em #8d8a7866,0 1.4em 0 #b9b8af,0 1.9em 0 #858580,0 3em 3em #0005,0 10em 14em #0007}
+.unit:before{content:"";position:absolute;inset:2em;border-radius:11em 18em 18em 11em;border:.17em solid #bfbeb7;box-shadow:inset .1em .2em .25em #fff8,0 .17em .2em #fffd}
+.bezel{position:absolute;left:6em;top:7em;padding:5em;border-radius:7em;background:linear-gradient(148deg,#2c2d30,#151518);box-shadow:0 0 0 .45em #b8b7b0,0 .75em .25em #fff,0 -.6em .35em #8c8b83,inset 0 .35em .4em #ffffff32}
+.screen{background:#ffad43;padding:2em;box-shadow:0 0 0 .7em #0d0e10,inset .3em .4em .6em #99511b77,inset 0 0 1.6em #ffca58;border-radius:2.1em}
+canvas{display:block;width:128em;height:64em;image-rendering:pixelated;image-rendering:crisp-edges}
+.dial{width:41em;height:41em;border-radius:50%;position:absolute;top:14em;right:9em;background:#332a23;box-shadow:0 -.5em .4em #a19f96,0 .55em .3em white,0 0 0 .7em #c6c5bd}
+.wheel{position:absolute;inset:.8em;border-radius:50%;background:radial-gradient(circle,#d04911 0,#e2510e 34%,#ff6519 36%,#ff701d 65%,#f25813 69%,#f57e3d 72%);box-shadow:0 .45em .2em #87380b,inset 0 .55em .35em #ffac68,inset -.15em -.18em .25em #bd3b00}
+button{position:absolute;touch-action:none;border:0;padding:0;margin:0;font:inherit;color:#fff4de;background:none;cursor:pointer;display:grid;place-items:center;outline-offset:.25em}
+button:focus-visible{outline:.42em solid #524e48}
+.dir{width:14em;height:11.5em;left:13.5em;top:.3em;border-radius:50%;transform-origin:7em 20.2em;transform:rotate(var(--a))}
+.dir:after{content:"";border-left:2.6em solid transparent;border-right:2.6em solid transparent;border-bottom:3em solid #ffebcf;filter:drop-shadow(0 .3em .1em #ad4715)}
+.dir.pressed,.dir:active{background:#83370d40}
+.dir.pressed:after{border-bottom-color:white;transform:translateY(.5em)}
+.ok,.back{border-radius:50%;background:linear-gradient(140deg,#ff822c,#f95d12);box-shadow:0 .4em .6em #6b2706,0 0 0 .5em #a43d08,inset 0 .45em .35em #ffab66,inset 0 -.3em .4em #d74b08}
+.ok{inset:11.6em;width:17.8em;height:17.8em}
+.ok span{font:bold 4.7em/1 Arial,sans-serif;letter-spacing:.02em;text-shadow:0 .05em .07em #bb4908}
+button:hover{filter:brightness(1.05)}
+.ok.pressed,.back.pressed,.ok:active,.back:active{filter:brightness(.91);transform:translateY(.4em);box-shadow:0 0 0 .6em #762f0d,inset .5em .5em 1em #88370499}
+.back{width:16em;height:16em;right:11em;top:63em;box-shadow:0 .2em .5em #964007,0 0 0 .55em #37271d,0 0 0 1.1em #bfbdb4,0 1.2em .4em .65em #fff,inset 0 .45em .35em #ffae67,inset 0 -.35em .5em #de540f}
+.back svg{width:8em;height:8em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.led{position:absolute;right:16em;top:6.5em;width:2em;height:2em;border-radius:50%;background:#666660;box-shadow:0 .2em .2em white,inset .2em .25em .4em #1118}
+.vents{position:absolute;top:62em;right:34em;display:flex;gap:1.6em;transform:rotate(21deg)}
+.vents i{height:13em;width:1.45em;background:#64625f;border-radius:2em;box-shadow:inset .35em .15em .55em #252522,.16em .28em .1em #fff}
+.vents i:nth-child(1),.vents i:last-child{height:8.5em;margin-top:2.25em}
+.vents i:nth-child(2),.vents i:nth-child(4){height:11.5em;margin-top:.75em}
+@media(max-aspect-ratio:10/11){
+ .unit{width:154em;height:153em;border-radius:13em 13em 21em 21em}
+ .unit:before{border-radius:11em 11em 19em 19em}
+ .dial{top:73em;left:15em;font-size:1.25em}
+ .back{top:76em;right:12em;font-size:1.5em}
+ .led{right:13em;top:91em}
+ .vents{top:100em;right:33em}
+}
+</style>
+</head>
+<body>
+<main class="unit" aria-label="Flipper Zero simulator">
+<div class="bezel"><div class="screen"><canvas width="128" height="64" aria-label="Expedition 0. Use the arrow keys to select a move and Enter to confirm. Press Escape for the pause menu and How to Play."></canvas></div></div>
+<div class="led"></div>
+<div class="dial">
+ <div class="wheel"></div>
+ <button data-key="3" class="dir" style="--a:0deg" aria-label="Up"></button>
+ <button data-key="2" class="dir" style="--a:90deg" aria-label="Right"></button>
+ <button data-key="4" class="dir" style="--a:180deg" aria-label="Down"></button>
+ <button data-key="1" class="dir" style="--a:270deg" aria-label="Left"></button>
+ <button data-key="5" class="ok" aria-label="OK"><span>OK</span></button>
+</div>
+<div class="vents"><i></i><i></i><i></i><i></i><i></i></div>
+<button data-key="6" class="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M10 5 4 11l6 6M5 11h10q5 0 5 6v2"/></svg></button>
+</main>
+<script>
+'use strict';
+const UI_ATTACK = 0;
+const UI_SKILL = 14;
+const UI_HEAL = 27;
+const UI_NORMAL = 38;
+const UI_NORMAL_HINT = 77;
+const UI_QUICK = 112;
+const UI_QUICK_HINT = 152;
+const UI_THRUST = 190;
+const UI_THRUST_HINT = 231;
+const UI_CRUSH = 266;
+const UI_CRUSH_HINT = 308;
+const UI_COMBO = 346;
+const UI_COMBO_HINT = 382;
+const UI_FURY = 423;
+const UI_FURY_HINT = 458;
+const UI_AP = 499;
+const UI_SKILLS = 506;
+const UI_AP_CAP = 521;
+const UI_CLEAVE = 534;
+const UI_FLURRY = 553;
+const UI_STAND = 573;
+const UI_LOW_AP = 601;
+const UI_CLEAVE_DESC = 630;
+const UI_FLURRY_DESC = 650;
+const UI_BONUS = 690;
+const UI_STAND_DESC = 733;
+const UI_HELP = 776;
+const UI_MOVE = 800;
+const UI_HIT_DESC = 843;
+const UI_PRICE = 888;
+const UI_POTION_DESC = 928;
+const UI_NEXT = 961;
+const UI_DEFENSE = 1004;
+const UI_PARRY = 1020;
+const UI_DODGE = 1049;
+const UI_COUNTER_DESC = 1074;
+const UI_PREVIOUS = 1117;
+const UI_TITLE = 1161;
+const UI_RESUME = 1188;
+const UI_SETTINGS = 1207;
+const UI_RESTART = 1227;
+const UI_QUIT = 1250;
+const UI_LANGUAGE = 1262;
+const UI_EN = 1277;
+const UI_RU = 1294;
+const UI_APPLY = 1311;
+const UI_VICTORY = 1335;
+const UI_DEFEAT = 1351;
+const UI_TURNS = 1369;
+const UI_PARRIES = 1381;
+const UI_DODGES = 1402;
+const UI_COUNTERS = 1420;
+const UI_REPLAY = 1441;
+const UI_PAUSED = 1472;
+const UI_RESET_Q = 1486;
+const UI_EXIT_Q = 1525;
+const UI_CANCEL = 1556;
+const UI_CONFIRM = 1589;
+const UI_CLOSED = 1618;
+const UI_FULL = 1644;
+const UI_EMPTY = 1677;
+const UI_PHASE = 1712;
+const UI_HIT_GAIN = 1756;
+const UI_HIT = 1798;
+const UI_CUT = 1822;
+const UI_FLURRY_A = 1851;
+const UI_FLURRY_B = 1890;
+const UI_FLURRY_C = 1929;
+const UI_STAND_120 = 1968;
+const UI_STAND_90 = 2007;
+const UI_COUNTER = 2044;
+const UI_HEAL_GAIN = 2074;
+const UI_HP = 2091;
+const UI_PARRY_GAIN = 2098;
+const UI_PARRIED = 2133;
+const UI_DODGED = 2154;
+const UI_MISSED = 2172;
+const UI_LATE = 2187;
+const UI_EARLY = 2204;
+const e0_font = new Uint8Array([0,0,0,0,0,0,0,4,4,4,4,4,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,31,4,4,0,0,0,0,0,6,6,4,0,0,0,31,0,0,0,0,0,0,0,0,6,6,1,1,2,4,8,16,16,14,17,17,17,17,17,14,4,12,4,4,4,4,14,14,17,1,2,4,8,31,30,1,1,14,1,1,30,2,6,10,18,31,2,2,31,16,16,30,1,1,30,14,16,16,30,17,17,14,31,1,2,4,8,8,8,14,17,17,14,17,17,14,14,17,17,15,1,1,14,0,4,4,0,4,4,0,0,0,0,0,0,0,0,2,4,8,16,8,4,2,0,0,0,0,0,0,0,8,4,2,1,2,4,8,14,17,1,2,4,0,4,0,0,0,0,0,0,0,14,17,17,31,17,17,17,30,17,17,30,17,17,30,14,17,16,16,16,17,14,30,17,17,17,17,17,30,31,16,16,30,16,16,31,31,16,16,30,16,16,16,14,17,16,23,17,17,15,17,17,17,31,17,17,17,14,4,4,4,4,4,14,7,2,2,2,2,18,12,17,18,20,24,20,18,17,16,16,16,16,16,16,31,17,27,21,21,17,17,17,17,25,25,21,19,19,17,14,17,17,17,17,17,14,30,17,17,30,16,16,16,14,17,17,17,21,18,13,30,17,17,30,20,18,17,15,16,16,14,1,1,30,31,4,4,4,4,4,4,17,17,17,17,17,17,14,17,17,17,17,17,10,4,17,17,17,21,21,21,10,17,17,10,4,10,17,17,17,17,10,4,4,4,4,31,1,2,4,8,16,31,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14,17,17,31,17,17,17,31,16,16,30,17,17,30,30,17,17,30,17,17,30,31,16,16,16,16,16,16,6,10,10,10,10,31,17,31,16,16,30,16,16,31,21,21,21,14,21,21,21,14,17,1,6,1,17,14,17,17,19,21,25,17,17,10,4,17,19,21,25,17,17,18,20,24,20,18,17,7,9,9,9,9,9,17,17,27,21,21,17,17,17,17,17,17,31,17,17,17,14,17,17,17,17,17,14,31,17,17,17,17,17,17,30,17,17,30,16,16,16,14,17,16,16,16,17,14,31,4,4,4,4,4,4,17,17,17,15,1,1,14,4,14,21,21,21,14,4,17,17,10,4,10,17,17,18,18,18,18,18,31,1,17,17,17,15,1,1,1,21,21,21,21,21,21,31,21,21,21,21,21,31,1,24,8,8,14,9,9,14,17,17,17,29,21,21,29,16,16,16,30,17,17,30,14,17,1,7,1,17,14,18,21,21,29,21,21,18,15,17,17,15,5,9,17,10,0,31,16,30,16,31]);
+const img_hero = new Uint8Array([33,28,0,0,0,0,1,16,16,0,0,0,0,0,0,5,21,84,0,0,0,0,0,80,89,106,105,1,0,0,0,0,64,106,170,166,5,0,0,0,0,84,170,169,105,6,0,0,0,0,80,102,86,85,4,0,0,0,0,0,85,85,169,1,0,0,0,0,0,84,85,85,0,0,0,0,0,64,165,90,85,0,0,0,0,0,84,89,85,26,0,0,0,0,0,164,150,86,5,0,0,0,0,64,101,90,165,21,0,0,0,0,80,85,105,89,22,0,0,0,0,84,105,165,85,90,1,0,0,64,85,86,85,90,165,85,0,0,85,165,149,86,165,106,105,0,80,165,86,101,85,86,85,21,0,64,85,85,89,165,85,25,0,0,80,165,86,86,101,105,21,0,0,20,80,165,85,89,85,89,0,0,0,85,89,89,85,80,105,0,0,64,5,85,149,21,64,149,1,0,4,80,5,101,5,0,165,1,0,0,20,64,89,1,0,85,1,0,0,0,80,86,0,0,149,1,0,0,0,84,21,0,0,165,5,0,0,0,148,86,0,0,85,90,0,0,0,84,85,1,0,85,85,1]);
+const img_scarf0 = new Uint8Array([21,9,20,0,64,21,0,0,84,5,84,85,1,0,80,89,149,106,21,0,64,165,106,85,86,1,0,85,85,64,85,1,0,0,80,85,21,0,0,84,85,169,22,0,64,149,170,85,0,0,20,80,85,0,0,0]);
+const img_scarf1 = new Uint8Array([20,9,4,64,85,0,0,84,80,101,5,0,80,149,106,85,1,64,106,149,90,5,0,85,80,85,86,0,0,64,85,85,0,80,85,169,21,0,149,170,85,0,64,65,85,0,0]);
+const img_boss = new Uint8Array([50,37,0,0,64,0,0,0,4,0,0,4,0,0,0,0,0,64,1,0,0,21,0,0,5,0,0,0,0,0,64,6,0,64,89,0,64,6,0,0,0,0,0,64,25,64,64,86,16,144,5,0,0,0,0,0,0,105,65,81,90,20,165,1,0,0,0,0,0,0,165,85,89,85,89,101,1,0,0,0,0,64,0,148,85,149,90,85,89,0,0,1,0,0,64,1,80,85,170,169,86,21,0,80,1,0,0,0,21,80,149,106,169,90,21,0,101,1,0,0,4,100,85,150,170,169,90,86,85,90,0,0,0,20,148,86,149,106,169,90,149,90,22,0,0,0,100,81,86,150,170,169,86,101,85,5,4,0,0,148,85,101,85,170,165,150,86,105,5,5,0,0,80,150,86,101,169,166,101,149,90,85,6,0,0,64,85,105,165,165,106,89,149,101,169,5,0,0,1,149,86,149,150,90,90,101,101,85,1,0,0,85,105,85,86,90,150,86,105,85,90,0,0,0,84,85,89,85,105,165,85,165,85,85,1,0,0,64,165,149,85,165,105,165,85,170,86,1,0,0,0,84,105,165,149,89,89,89,85,101,1,0,0,0,101,85,148,150,90,90,89,169,86,0,0,0,64,89,5,84,154,153,86,105,85,5,0,0,0,80,101,1,80,153,154,85,64,165,21,0,0,0,101,89,0,144,149,89,89,80,86,101,0,0,80,85,85,1,148,90,149,86,80,165,86,0,0,148,86,90,0,84,105,165,89,64,85,85,0,0,101,105,5,0,85,150,89,89,1,165,86,64,0,81,89,0,80,101,149,90,149,5,101,85,80,0,20,21,0,85,89,101,101,149,85,84,105,101,0,4,1,80,89,86,89,149,149,86,80,86,85,0,0,0,85,86,85,86,86,86,105,65,89,90,1,0,64,105,101,165,149,86,165,149,21,101,149,5,0,80,86,89,101,101,89,101,85,85,4,5,1,0,84,65,21,84,5,101,21,84,81,1,4,0,0,20,80,1,21,5,148,85,0,5,0,0,0,0,0,20,0,5,4,64,65,1,0,0,0,0,0,0,0,64,0,0,0,1,0,0,0,0,0]);
+const img_heart = new Uint8Array([8,7,20,20,85,85,85,85,85,85,84,21,80,5,64,1]);
+const img_skull = new Uint8Array([8,7,80,5,84,21,85,85,105,105,85,85,80,5,16,5]);
+const img_blade = new Uint8Array([8,8,0,80,0,100,0,25,68,6,80,1,80,1,4,4,1,0]);
+const img_burst = new Uint8Array([8,8,0,65,80,80,20,20,4,69,64,81,80,20,20,4,4,0]);
+const img_bottle = new Uint8Array([8,8,80,5,64,1,144,6,164,26,105,106,89,105,100,26,80,5]);
+const e0_strings = new Uint8Array([8,65,84,84,65,67,75,0,96,114,96,106,96,0,7,83,75,73,76,76,0,109,96,98,123,106,0,6,72,69,65,76,0,111,104,114,124,0,23,84,72,69,32,71,85,65,82,68,73,65,78,32,65,68,86,65,78,67,69,83,0,113,114,112,96,102,32,109,96,113,114,115,111,96,101,114,0,21,87,73,84,72,32,65,32,83,84,69,65,68,89,32,83,87,73,78,71,0,104,32,111,107,96,98,109,110,32,97,124,128,114,0,21,84,72,69,32,71,85,65,82,68,73,65,78,32,68,65,83,72,69,83,0,113,114,112,96,102,32,100,101,107,96,101,114,32,112,123,98,110,106,0,20,65,84,32,76,73,71,72,84,78,73,78,71,32,83,80,69,69,68,0,108,110,107,109,104,101,109,110,113,109,123,105,32,115,100,96,112,0,21,84,72,69,32,71,85,65,82,68,73,65,78,32,76,85,78,71,69,83,0,113,114,112,96,102,32,100,101,107,96,101,114,32,98,123,111,96,100,123,0,20,73,78,32,65,32,83,84,69,65,68,89,32,82,72,89,84,72,77,0,98,32,112,110,98,109,110,108,32,114,101,108,111,101,0,23,84,72,69,32,71,85,65,82,68,73,65,78,32,87,73,78,68,83,32,85,80,0,113,114,112,96,102,32,103,96,108,96,117,104,98,96,101,114,113,127,0,20,70,79,82,32,65,32,68,69,76,65,89,69,68,32,66,76,79,87,0,104,32,108,101,100,107,104,114,32,113,32,115,100,96,112,110,108,0,22,84,72,69,32,71,85,65,82,68,73,65,78,32,65,84,84,65,67,75,83,0,113,114,112,96,102,32,96,114,96,106,115,101,114,0,19,73,78,32,65,32,82,65,80,73,68,32,70,76,85,82,82,89,0,97,123,113,114,112,110,105,32,113,101,112,104,101,105,32,115,100,96,112,110,98,0,20,84,72,69,32,71,85,65,82,68,73,65,78,32,82,65,71,69,83,0,113,114,112,96,102,32,98,32,127,112,110,113,114,104,0,21,69,65,67,72,32,66,76,79,87,32,73,83,32,70,65,83,84,69,82,0,106,96,102,100,123,105,32,115,100,96,112,32,97,123,113,114,112,101,101,0,4,65,80,0,110,100,0,8,83,75,73,76,76,83,0,109,96,98,123,106,104,0,7,47,54,32,65,80,0,47,54,32,110,100,0,8,67,76,69,65,86,69,0,112,96,113,113,101,119,101,109,104,101,0,8,70,76,85,82,82,89,0,99,112,96,100,32,115,100,96,112,110,98,0,12,76,65,83,84,32,83,84,65,78,68,0,111,110,113,107,101,100,109,104,105,32,112,115,97,101,102,0,15,78,79,84,32,69,78,79,85,71,72,32,65,80,0,109,101,32,117,98,96,114,96,101,114,32,110,100,0,11,52,53,32,68,65,77,65,71,69,0,52,53,32,115,112,110,109,96,0,20,51,32,72,73,84,83,32,88,32,50,48,32,68,65,77,65,71,69,0,51,32,115,100,96,112,96,32,111,110,32,50,48,32,115,112,110,109,96,0,23,49,50,48,32,68,77,71,32,32,66,79,78,85,83,32,65,67,84,73,86,69,0,49,50,48,32,115,112,110,109,96,32,113,32,97,110,109,115,113,110,108,0,22,57,48,32,68,77,71,32,32,43,51,48,32,73,70,32,72,80,60,51,48,0,57,48,32,115,112,46,32,43,51,48,32,111,112,104,32,110,103,60,51,48,0,13,72,79,87,32,84,79,32,80,76,65,89,0,106,96,106,32,104,99,112,96,114,124,0,21,60,32,62,32,83,69,76,69,67,84,32,32,32,79,75,32,85,83,69,0,60,32,62,32,98,123,97,110,112,32,32,110,106,32,111,112,104,109,127,114,124,0,23,65,84,84,65,67,75,32,32,50,52,32,68,77,71,32,32,43,49,32,65,80,0,96,114,96,106,96,32,50,52,32,115,112,110,109,96,32,32,43,49,32,110,100,0,20,83,75,73,76,76,83,32,67,79,83,84,32,50,45,53,32,65,80,0,109,96,98,123,106,104,32,113,114,110,127,114,32,50,45,53,32,110,100,0,17,72,69,65,76,32,32,43,52,48,32,72,80,32,32,88,0,103,101,107,124,101,32,43,52,48,32,110,103,32,32,117,0,22,60,32,66,65,67,75,32,32,32,32,32,68,69,70,69,78,83,69,32,62,0,60,32,109,96,103,96,100,32,32,32,32,32,103,96,121,104,114,96,32,62,0,9,68,69,70,69,78,83,69,0,103,96,121,104,114,96,0,13,79,75,32,32,32,32,80,65,82,82,89,0,110,106,32,32,32,32,111,96,112,104,112,110,98,106,96,0,13,68,79,87,78,32,32,68,79,68,71,69,0,98,109,104,103,32,32,115,106,107,110,109,0,22,80,65,82,82,89,32,65,76,76,32,84,79,32,67,79,85,78,84,69,82,0,110,114,97,101,105,32,98,113,128,32,100,107,127,32,110,114,98,101,114,96,0,22,60,32,77,79,86,69,83,32,32,32,32,32,32,79,75,32,66,65,67,75,0,60,32,111,112,104,128,108,123,32,32,32,32,32,110,106,32,109,96,103,96,100,0,14,69,88,80,69,68,73,84,73,79,78,32,48,0,125,106,113,111,101,100,104,118,104,127,32,48,0,8,82,69,83,85,77,69,0,111,112,110,100,110,107,102,104,114,124,0,10,83,69,84,84,73,78,71,83,0,109,96,113,114,112,110,105,106,104,0,9,82,69,83,84,65,82,84,0,109,96,119,96,114,124,32,103,96,109,110,98,110,0,6,81,85,73,84,0,98,123,105,114,104,0,10,76,65,78,71,85,65,71,69,0,127,103,123,106,0,9,69,78,71,76,73,83,72,0,69,78,71,76,73,83,72,0,9,112,115,113,113,106,104,105,0,112,115,113,113,106,104,105,0,10,79,75,32,32,83,65,86,69,0,110,106,32,32,113,110,117,112,96,109,104,114,124,0,9,86,73,67,84,79,82,89,0,111,110,97,101,100,96,0,8,68,69,70,69,65,84,0,111,110,112,96,102,101,109,104,101,0,7,84,85,82,78,83,0,117,110,100,123,0,9,80,65,82,82,73,69,83,0,111,96,112,104,112,110,98,96,109,104,127,0,8,68,79,68,71,69,83,0,115,106,107,110,109,101,109,104,127,0,10,67,79,85,78,84,69,82,83,0,106,110,109,114,112,96,114,96,106,104,0,16,79,75,32,32,80,76,65,89,32,65,71,65,73,78,0,110,106,32,32,104,99,112,96,114,124,32,101,121,128,0,8,80,65,85,83,69,68,0,111,96,115,103,96,0,20,82,69,83,84,65,82,84,32,84,72,69,32,70,73,71,72,84,63,0,109,96,119,96,114,124,32,97,110,105,32,103,96,109,110,98,110,63,0,16,81,85,73,84,32,84,72,69,32,71,65,77,69,63,0,98,123,105,114,104,32,104,103,32,104,99,112,123,63,0,16,66,65,67,75,32,84,79,32,67,65,78,67,69,76,0,109,96,103,96,100,32,100,107,127,32,110,114,108,101,109,123,0,13,79,75,32,32,67,79,78,70,73,82,77,0,110,106,32,32,111,110,100,114,98,101,112,100,104,114,124,0,13,71,65,77,69,32,67,76,79,83,69,68,0,104,99,112,96,32,103,96,106,112,123,114,96,0,17,72,80,32,65,76,82,69,65,68,89,32,70,85,76,76,0,103,100,110,112,110,98,124,101,32,111,110,107,109,110,101,0,17,78,79,32,80,79,84,73,79,78,83,32,76,69,70,84,0,103,101,107,124,127,32,103,96,106,110,109,119,104,107,104,113,124,0,23,80,72,65,83,69,32,73,73,32,32,78,69,87,32,65,84,84,65,67,75,83,0,116,96,103,96,32,73,73,32,32,109,110,98,123,101,32,96,114,96,106,104,0,22,65,84,84,65,67,75,32,32,45,50,52,32,32,32,32,43,49,32,65,80,0,96,114,96,106,96,32,32,45,50,52,32,32,32,32,43,49,32,110,100,0,13,65,84,84,65,67,75,32,32,45,50,52,0,96,114,96,106,96,32,32,45,50,52,0,13,67,76,69,65,86,69,32,32,45,52,53,0,112,96,113,113,101,119,101,109,104,101,32,32,45,52,53,0,18,70,76,85,82,82,89,32,32,50,48,32,84,79,84,65,76,0,99,112,96,100,32,115,100,96,112,110,98,32,32,104,114,110,99,32,50,48,0,18,70,76,85,82,82,89,32,32,52,48,32,84,79,84,65,76,0,99,112,96,100,32,115,100,96,112,110,98,32,32,104,114,110,99,32,52,48,0,18,70,76,85,82,82,89,32,32,54,48,32,84,79,84,65,76,0,99,112,96,100,32,115,100,96,112,110,98,32,32,104,114,110,99,32,54,48,0,18,76,65,83,84,32,83,84,65,78,68,32,32,45,49,50,48,0,111,110,113,107,101,100,109,104,105,32,112,115,97,101,102,32,45,49,50,48,0,17,76,65,83,84,32,83,84,65,78,68,32,32,45,57,48,0,111,110,113,107,101,100,109,104,105,32,112,115,97,101,102,32,45,57,48,0,14,67,79,85,78,84,69,82,32,32,45,52,50,0,106,110,109,114,112,96,114,96,106,96,32,32,45,52,50,0,9,72,69,65,76,32,32,43,0,103,101,107,124,101,32,43,0,4,72,80,0,110,103,0,16,80,65,82,82,73,69,68,32,32,43,49,32,65,80,0,111,96,112,104,112,110,98,96,109,104,101,32,32,43,49,32,110,100,0,9,80,65,82,82,73,69,68,0,111,96,112,104,112,110,98,96,109,104,101,0,8,68,79,68,71,69,68,0,115,106,107,110,109,101,109,104,101,0,8,77,73,83,83,69,68,0,111,112,110,108,96,117,0,10,84,79,79,32,76,65,84,69,0,111,110,103,100,109,110,0,11,84,79,79,32,69,65,82,76,89,0,112,96,109,110,0]);
+const E0_NONE = 0;
+const E0_LEFT = 1;
+const E0_RIGHT = 2;
+const E0_UP = 3;
+const E0_DOWN = 4;
+const E0_OK = 5;
+const E0_BACK = 6;
+const E0_SIZE = 1024;
+const E0_EN = 0;
+const E0_RU = 1;
+const CHOICE = 0;
+const ATTACK = 1;
+const CHARGE = 2;
+const IMPACT = 3;
+const VICTORY = 4;
+const DEFEAT = 5;
+const SECOND_PHASE = 6;
+const EXITING = 7;
+const WARNING = 8;
+const WARNING_MS = 2000;
+const BATTLE = 0;
+const PAUSE = 1;
+const ACTION_HELP = 2;
+const DEFENSE_HELP = 3;
+const CONFIRM_RESET = 4;
+const CONFIRM_EXIT = 5;
+const SKILLS = 6;
+const SETTINGS = 7;
+const HIT = 0;
+const SKILL = 1;
+const POTION = 2;
+const COUNTER = 3;
+const CLEAVE = 0;
+const FLURRY = 1;
+const LAST_STAND = 2;
+const NORMAL = 0;
+const QUICK = 1;
+const DOUBLE_THRUST = 2;
+const CRUSH = 3;
+const COMBO = 4;
+const FURY = 5;
+const MISSED = 0;
+const PARRIED = 1;
+const EVADED = 2;
+// Expedition Zero. Integer-only simulation and 128 x 64 monochrome renderer.
+// Platform code delivers elapsed milliseconds and at most one key press per step.
+
+
+
+let language = E0_EN;
+let choice;
+
+
+
+
+
+const e0_pixels = new Uint8Array(E0_SIZE);
+let mode, panel, selected, menu, move_id, elapsed, anim;
+let hp, enemy_hp, ap, potions, phase, turn, strike, streak, outcome;
+let duration, rng, landed, change, error_msg, parries, dodges, counters;
+let late;
+let skill_id, skill_error, skill_damage, gain;
+let pattern, available, pattern_count, strike_count, delay_ms, strike_damage;
+
+function lesser(a, b) {
+    return a < b ? a : b;
+}
+
+function greater(a, b) {
+    return a > b ? a : b;
+}
+
+function divide(a, b) {
+    return Math.trunc(a / b);
+}
+
+function skill_cost(id) {
+    return id == CLEAVE ? 2 : (id == FLURRY ? 3 : 5);
+}
+
+function damage_per_hit(id) {
+    if(id == CLEAVE) return 45;
+    if(id == FLURRY) return 20;
+    return hp < 30 ? 120 : 90;
+}
+
+function wave_size(id) {
+    if(id == DOUBLE_THRUST) return 2;
+    if(id == COMBO) return 4;
+    if(id == FURY) return 5;
+    return 1;
+}
+
+// Each run of the marker lasts exactly this long, excluding the heavy windup.
+function travel_ms(id, hit_number) {
+    if(id == QUICK) return 740;
+    if(id == DOUBLE_THRUST) return 1240;
+    if(id == CRUSH) return 1830;
+    if(id == COMBO) return 940;
+    if(id == FURY) return 1300 - 150 * (hit_number - 1);
+    return 1450;
+}
+
+function rest_ms() {
+    if(strike >= strike_count || hp == 0) return 730;
+    if(pattern == COMBO) return 255;
+    if(pattern == FURY) return 420 - 40 * strike;
+    return 530;
+}
+
+function flurry_active() {
+    return move_id == SKILL && skill_id == FLURRY;
+}
+
+function hero_time() {
+    if(move_id == COUNTER) return 800;
+    if(flurry_active()) return 1230;
+    if(move_id == SKILL && skill_id == LAST_STAND) return 1090;
+    return 850;
+}
+
+function impact_time(index) {
+    if(flurry_active()) return 260 + 310 * index;
+    if(move_id == SKILL && skill_id == LAST_STAND) return 525;
+    return 310;
+}
+
+function pixel(x, y, ink) {
+    if(x < 0 || y < 0 || x >= 128 || y >= 64) return;
+    let index = (y << 4) + (x >> 3);
+    let bit = 1 << (x & 7);
+    if(ink) e0_pixels[index] |= bit;
+    else e0_pixels[index] &= (255 ^ bit);
+}
+
+function box(x, y, w, h, ink) {
+    for(let j = 0; j < h; j++) {
+        for(let i = 0; i < w; i++) pixel(x + i, y + j, ink);
+    }
+}
+
+function line(x, y, u, v, ink) {
+    let dx = greater(u - x, x - u);
+    let dy = -greater(v - y, y - v);
+    let sx = (u > x) ? 1 : -1;
+    let sy = (v > y) ? 1 : -1;
+    let sum = dx + dy;
+    for(;;) {
+        pixel(x, y, ink);
+        if(x == u && y == v) break;
+        let twice = 2 * sum;
+        if(twice >= dy) { sum += dy; x += sx; }
+        if(twice <= dx) { sum += dx; y += sy; }
+    }
+}
+
+function sprite(data, x, y, ink) {
+    let width = data[0];
+    let height = data[1];
+    let stride = (width + 3) >> 2;
+    for(let j = 0; j < height; j++) {
+        for(let i = 0; i < width; i++) {
+            let pair = (data[2 + j * stride + (i >> 2)] >> (2 * (i & 3))) & 3;
+            if(pair) pixel(x + i, y + j, pair == 1 ? ink : 1 - ink);
+        }
+    }
+}
+
+// One 5 x 7 glyph per English or Russian character, plus a column of spacing.
+function letter(x, y, code, ink) {
+    if(code < 32 || code > 128) return;
+    for(let row = 0; row < 7; row++) {
+        let bits = e0_font[(code - 32) * 7 + row];
+        for(let i = 0; i < 5; i++) {
+            if(bits & (16 >> i)) pixel(x + i, y + row, ink);
+        }
+    }
+}
+
+// Each entry contains an offset to the Russian text, then two glyph strings.
+function phrase(id) {
+    return id + (language == E0_RU ? e0_strings[id] : 1);
+}
+
+function measure(msg) {
+    let length = 0;
+    for(let i = phrase(msg); e0_strings[i]; i++) length += 6;
+    return length - 1;
+}
+
+function text_at(x, y, msg, ink) {
+    for(let i = phrase(msg); e0_strings[i]; i++) {
+        letter(x, y, e0_strings[i], ink);
+        x += 6;
+    }
+}
+
+function center(y, msg, ink) {
+    text_at((129 - measure(msg)) >> 1, y, msg, ink);
+}
+
+function number(x, y, value, ink) {
+    if(value >= 100) {
+        letter(x, y, 48 + divide(value, 100), ink);
+        x += 6;
+    }
+    if(value >= 10) {
+        letter(x, y, 48 + divide(value, 10) % 10, ink);
+        x += 6;
+    }
+    letter(x, y, 48 + value % 10, ink);
+}
+
+function bar(x, n, maximum, reverse) {
+    let count = divide(53 * n + maximum - 1, maximum);
+    box(x, 9, 55, 3, 1);
+    box(x + 1, 10, 53, 1, 0);
+    box(x + 1 + (reverse ? 53 - count : 0), 10, count, 1, 1);
+    for(let i = 1; i < 5; i++) pixel(x + 11 * i, 9, 0);
+}
+
+function hud() {
+    sprite(img_heart, 1, 0, 1);
+    number(12, 0, hp, 1);
+    sprite(img_skull, 97, 0, 1);
+    number(enemy_hp >= 100 ? 109 : (enemy_hp >= 10 ? 115 : 121), 0, enemy_hp, 1);
+    for(let i = 0; i < 6; i++) {
+        let x = 43 + 8 * i;
+        for(let j = -3; j <= 3; j++) {
+            let d = 3 - greater(j, -j);
+            pixel(x - d, 3 + j, 1);
+            pixel(x + d, 3 + j, 1);
+            if(i < ap) box(x - d, 3 + j, 2 * d + 1, 1, 1);
+        }
+    }
+    bar(0, hp, 100, 0);
+    bar(73, enemy_hp, 240, 1);
+    // One or two chevrons mark the phase, independent of the menu.
+    let first = phase == 1 ? 63 : 60;
+    for(let i = 0; i < phase; i++) {
+        let x = first + i * 7;
+        line(x - 2, 9, x, 11, 1);
+        line(x, 11, x + 2, 9, 1);
+    }
+}
+
+function flash(x, y, radius) {
+    line(x - radius, y, x + radius, y, 1);
+    line(x, y - radius, x, y + radius, 1);
+    if(radius >= 3) box(x - 1, y - 1, 3, 3, 1);
+}
+
+function monolith() {
+    // The top edge is fractured. Leave a full light pixel between sword and stone.
+    box(54, 18, 20, 13, 1);
+    box(55, 17, 18, 1, 1);
+    box(57, 16, 16, 1, 1);
+    box(60, 15, 11, 1, 1);
+    box(64, 14, 7, 1, 1);
+    pixel(66, 15, 0);
+    pixel(65, 16, 0);
+    pixel(72, 18, 0);
+    number(55, 20, 100, 0);
+    box(55, 31, 18, 5, 1);
+    box(55, 36, 16, 3, 1);
+    box(56, 39, 13, 2, 1);
+    box(56, 41, 5, 1, 1);
+    line(57, 29, 59, 32, 0);
+    line(59, 32, 58, 34, 0);
+    line(70, 28, 69, 33, 0);
+    line(69, 33, 66, 36, 0);
+    pixel(61, 38, 0);
+    pixel(63, 39, 0);
+    pixel(72, 38, 1);
+    pixel(54, 34, 1);
+    line(55, 41, 60, 36, 0);
+    line(60, 36, 65, 41, 0);
+    line(65, 41, 68, 36, 0);
+    line(68, 36, 72, 40, 0);
+}
+
+function valley() {
+    // Keep the space between the fighters clear during lunges.
+    if(mode == CHOICE || mode == SECOND_PHASE || mode == WARNING ||
+       (mode == ATTACK && (move_id == POTION || elapsed < 70))) monolith();
+    for(let y = -4; y <= 4; y++) {
+        for(let x = -4; x <= 4; x++) {
+            if(x*x + y*y <= 16 && (x-2)*(x-2) + (y+2)*(y+2) > 14)
+                pixel(41 + x, 18 + y, 1);
+        }
+    }
+    flash(10, 18, 1);
+    flash(119, 22, 1);
+    for(let i = 0; i < 13; i++) {
+        let x = (137 + i * 47 - divide(anim, 460)) % 128;
+        let y = 14 + (13 * i + divide(anim, 830)) % 16;
+        if(x >= 0 && (x < 15 || (x > 45 && x < 52) || x > 122)) pixel(x, y, 1);
+    }
+    line(0, 40, 4, 36, 1);
+    line(4, 36, 9, 42, 1);
+    line(43, 46, 49, 41, 1);
+    line(49, 41, 53, 44, 1);
+    line(53, 44, 60, 38, 1);
+    line(60, 38, 65, 43, 1);
+    line(65, 43, 68, 38, 1);
+    line(68, 38, 71, 41, 1);
+    line(123, 38, 127, 34, 1);
+    line(58, 41, 57, 43, 1);
+    for(let i = 0; i < 21; i++) {
+        box((i * 43) % 125, 48 + (i * 17) % 3, 2 + i % 4, 1, 1);
+    }
+    box(11, 49, 29, 1, 1);
+    box(79, 49, 33, 1, 1);
+}
+
+function fighter(x, pose, time) {
+    let y = 21;
+    let swing = pose == 1;
+    let guard = pose == 2;
+    let slumped = pose == 3;
+    let high = (divide(time, 310) & 1);
+    if(slumped) y += 5;
+    sprite(high ? img_scarf1 : img_scarf0, x + 1, y + 4, 1);
+    sprite(img_hero, x, y, 1);
+    let ax = x + 32;
+    let ay = y + 14;
+    let tx = ax + 16;
+    let ty = ay - 8;
+    if(swing) { tx = ax + 21; ty = ay + 2; }
+    if(guard) { tx = ax + 8; ty = ay - 18; }
+    if(slumped) { tx = ax + 14; ty = ay + 7; }
+    line(ax, ay, tx, ty, 1);
+    if(guard) {
+        line(ax + 1, ay, tx + 1, ty, 1);
+        line(ax + 2, ay, tx + 1, ty + 2, 1);
+    } else {
+        line(ax, ay + 1, tx, ty + 1, 1);
+        line(ax + 1, ay + 2, tx - 4, ty + (swing ? 1 : 3), 1);
+        pixel(tx, ty + 1, 0);
+    }
+    line(ax - 2, ay - 3, ax + 2, ay + 3, 1);
+    line(ax - 3, ay + 2, ax, ay, 1);
+    if(guard) line(ax - 3, ay - 2, ax + 3, ay, 1);
+}
+
+function windup(x, y, time) {
+    // Pivot the near forearm. All six tells are drawn above the timing track.
+    let beat = divide(time, 140) % 4;
+    let lift = 1;
+    if(pattern == QUICK) lift = 5;
+    if(pattern == DOUBLE_THRUST) lift = 2 + 3 * (beat & 1);
+    if(pattern == COMBO) lift = beat + 1;
+    if(pattern == CRUSH) lift = lesser(10, divide(time, 140));
+    if(pattern == FURY) lift = 4 + 3 * (beat & 1);
+    let hand_x = x + 5;
+    let hand_y = y + 23 - lift;
+    box(x, y + 19, 10, 12, 0);
+    for(let i = -1; i <= 2; i++) line(x + 13, y + 18 + i, hand_x, hand_y + i, 1);
+    line(x + 12, y + 18, hand_x + 2, hand_y, 0);
+    box(hand_x - 2, hand_y - 1, 4, 4, 1);
+    for(let i = 0; i < 3; i++)
+        line(hand_x - 1, hand_y + i, hand_x - 5, hand_y - 2 + i * 2, 1);
+    if(pattern == NORMAL) {
+        flash(hand_x, hand_y - 4, 1 + (beat & 1));
+    } else if(pattern == QUICK) {
+        for(let i = 0; i < 3; i++) {
+            let sx = x + 37 + (i + beat) % 4;
+            line(sx, y + 2 + i * 3, sx + 10, y + i * 3, 1);
+        }
+    } else if(pattern == DOUBLE_THRUST) {
+        flash(x + 4, y + 5, 1 + (beat & 1));
+        flash(x + 9, y + 3, 2 - (beat & 1));
+    } else if(pattern == CRUSH) {
+        // A stone gathers above the raised palm before the late blow.
+        let r = lesser(4, 1 + divide(time, 450));
+        for(let j = -r; j <= r; j++) {
+            let width = r - greater(j, -j);
+            box(hand_x - width, hand_y - 6 + j, width * 2 + 1, 1, 1);
+        }
+        pixel(hand_x, hand_y - 6, 0);
+    } else if(pattern == COMBO) {
+        for(let i = 0; i < 4; i++) {
+            let dx = x + 2 + 3*i;
+            line(dx, y + 6, dx + 2, y + 2, 1);
+            if(i == beat) line(dx + 1, y + 6, dx + 3, y + 2, 1);
+        }
+    } else {
+        for(let i = 0; i < 4; i++) {
+            let sx = x + 3 + i * 11;
+            let h = 2 + (beat + i) % 4;
+            line(sx, y + 6, sx + 2, y + h, 1);
+            pixel(sx + 1, y + h - 1, 1);
+        }
+        box(x + 19, y + 10, 11, 2, 1);
+        if(beat & 1) line(x + 15, y + 11, x + 33, y + 11, 0);
+    }
+}
+
+function enemy_cut(x, y) {
+    let end = x - 12;
+    let spread = lesser(7, divide(elapsed, 32));
+    if(pattern == QUICK) {
+        for(let i = 0; i < 3; i++) box(end - 4 + 2*i, y + 20 + i*3, 20, 1, 1);
+    } else if(pattern == CRUSH) {
+        for(let i = 0; i < 3; i++) line(x + i, y + 2, end + i, 45, 1);
+        line(end - 10, 48, end, 43, 1);
+        line(end, 43, end + 10, 48, 1);
+        flash(end, 43, 3);
+    } else if(pattern == DOUBLE_THRUST) {
+        let target = strike == 1 ? 28 : 42;
+        line(x + 6, 36, end, target, 1);
+        line(x + 6, 38, end, target, 1);
+    } else if(pattern == COMBO) {
+        let sign = (strike & 1) ? 1 : -1;
+        line(x + 7, 33 - sign*10, end, 33 + sign*10, 1);
+        line(x + 8, 33 - sign*9, end + 1, 33 + sign*10, 1);
+    } else if(pattern == FURY) {
+        for(let i = -1; i <= 1; i++) {
+            line(x + 4, 35, end - 3, 35 + (5 + spread) * i, 1);
+        }
+        flash(end, 35, 3);
+    } else {
+        for(let k = 0; k < 3; k++) line(x + 3, y + 22 + k * 2, end, y + 17 + k * 3, 1);
+    }
+}
+
+function guardian(x, pose, time) {
+    let y = 13 + (divide(time, 420) & 1);
+    if(pose == 1) y = 13;
+    if(pose == 2) y = 15;
+    sprite(img_boss, x, y, 1);
+    if(phase == 2) {
+        line(x + 20, y + 10, x + 28, y + 10, 1);
+        pixel(x + 23, y + 9, 1);
+        flash(x + 24, y + 21, 3);
+    }
+    if(pose == 1) windup(x, y, elapsed + (mode == CHARGE ? WARNING_MS : 0));
+    if(pose == 2) enemy_cut(x, y);
+}
+
+function scene() {
+    let hx = 3;
+    let gx = 74;
+    let hpose = 0;
+    let gpose = 0;
+    valley();
+    if(mode == ATTACK && move_id != POTION) {
+        let rush = impact_time(0) - 25;
+        let retreat = hero_time() - 60 - elapsed;
+        let progress = lesser(divide(elapsed * 37, rush), divide(retreat * 37, 270));
+        hx += greater(0, lesser(37, progress));
+        let n = flurry_active() ? lesser(2, divide(elapsed + 170, 310)) : 0;
+        let relative = elapsed - impact_time(n);
+        if(relative >= -85 && relative < 135) hpose = 1;
+        if(relative >= 0 && relative < 130) gx += 2;
+        if(flurry_active() && relative < -85) hx -= 3;
+        if(move_id == SKILL && skill_id == LAST_STAND && elapsed < 330) {
+            hpose = 2;
+            flash(hx + 40, 17, 1 + divide(elapsed, 90));
+        }
+    }
+    if(mode == WARNING || mode == CHARGE) {
+        gpose = 1;
+        if(mode == WARNING) {
+            if(pattern == QUICK) gx += lesser(3, divide(elapsed, 400));
+            if(pattern == FURY) gx += divide(elapsed, 90) % 3;
+        } else {
+            let travel = greater(0, elapsed - delay_ms);
+            let depth = pattern == QUICK ? 12 : 8;
+            gx -= divide(depth * greater(0, travel * 100 - 57 * duration), 43 * duration);
+        }
+    }
+    let end = lesser(475, rest_ms());
+    if(mode == IMPACT && elapsed < end) {
+        let depth = pattern == QUICK ? 30 : (pattern == FURY ? 22 + strike : 25);
+        gx -= divide(depth * lesser(end, 2 * (end - elapsed)), end);
+        gpose = 2;
+        if(outcome == PARRIED) hpose = 2;
+        else hx -= outcome == EVADED ? 11 : 4;
+    }
+    guardian(gx, gpose, anim);
+    fighter(hx, hpose, anim);
+    if(mode == ATTACK) {
+        let hit = flurry_active() ? lesser(2, divide(elapsed + 100, 310)) : 0;
+        let after = elapsed - impact_time(hit);
+        if(after >= -50 && after < (flurry_active() ? 175 : 300)) {
+            if(move_id == POTION) {
+                for(let i = 0; i < 3; i++) flash(10 + 16 * i, 39 - divide(elapsed - 240, 22) - (i % 2)*4, 2);
+            } else {
+                let left = hit == 1 ? 43 : 20;
+                let right = 63 - left;
+                let start = 80 + 4 * hit;
+                line(start, left, start + 23, right, 0);
+                line(start + 1, left, start + 24, right, 0);
+                line(start - 1, left, start + 22, right, 1);
+                if(move_id != HIT && !flurry_active()) line(80, 42, 103, 20, 0);
+                if(move_id == SKILL && skill_id == LAST_STAND) {
+                    box(74, 30, 47, 3, 0);
+                    line(70, 31, 123, 31, 1);
+                    line(95, 14, 95, 48, 0);
+                    flash(95, 31, 6);
+                }
+                flash(start, 30, 3);
+            }
+        }
+    }
+    if(mode == IMPACT && elapsed < 350 && outcome == PARRIED) {
+        flash(44, 31, 4);
+        line(39, 26, 42, 29, 1);
+        line(46, 33, 50, 37, 1);
+    }
+    hud();
+}
+
+function tab(x, width, index, icon, name) {
+    let focus = selected == index;
+    if(focus) box(x, 52, width, 12, 1);
+    sprite(icon, x + 2, 54, 1 - focus);
+    text_at(x + 12, 55, name, 1 - focus);
+}
+
+function command_menu() {
+    box(0, 51, 128, 1, 1);
+    tab(0, 48, HIT, img_blade, UI_ATTACK);
+    tab(49, 42, SKILL, img_burst, UI_SKILL);
+    tab(92, 36, POTION, img_bottle, UI_HEAL);
+    box(48, 53, 1, 10, 1);
+    box(91, 53, 1, 10, 1);
+}
+
+function banner(label) {
+    box(0, 52, 128, 12, 1);
+    center(55, label, 0);
+}
+
+function announce(description, rhythm) {
+    box(0, 39, 128, 25, 0);
+    box(0, 39, 128, 12, 1);
+    center(42, description, 0);
+    center(53, rhythm, 1);
+    let half = divide(64 * (WARNING_MS - elapsed), WARNING_MS);
+    box(64 - half, 62, 2 * half, 2, 1);
+}
+
+function warning_screen() {
+    // Telegraphed rhythm, never the number of strikes.
+    if(pattern == NORMAL) announce(UI_NORMAL, UI_NORMAL_HINT);
+    if(pattern == QUICK) announce(UI_QUICK, UI_QUICK_HINT);
+    if(pattern == DOUBLE_THRUST) announce(UI_THRUST, UI_THRUST_HINT);
+    if(pattern == CRUSH) announce(UI_CRUSH, UI_CRUSH_HINT);
+    if(pattern == COMBO) announce(UI_COMBO, UI_COMBO_HINT);
+    if(pattern == FURY) announce(UI_FURY, UI_FURY_HINT);
+}
+
+function meter(y, fraction) {
+    box(3, y, 122, 7, 1);
+    box(4, y + 1, 120, 5, 0);
+    // From 64% to 100%: dodge. From 75.5% to 88.5%: parry.
+    for(let i = 77; i < 120; i++) {
+        for(let j = 0; j < 5; j++) {
+            if((i >= 91 && i <= 106) || (i + j) % 2 == 0) pixel(4 + i, y + 1 + j, 1);
+        }
+    }
+    let x = 4 + divide(119 * fraction + 500, 1000);
+    box(x - 1, y - 1, 3, 9, 0);
+    box(x, y - 1, 1, 9, 1);
+    line(x - 2, y - 3, x, y - 1, 1);
+    line(x + 2, y - 3, x, y - 1, 1);
+    box(x - 2, y - 3, 5, 1, 1);
+}
+
+function charge_screen() {
+    box(0, 51, 128, 13, 0);
+    meter(55, divide(greater(0, elapsed - delay_ms) * 1000, duration));
+}
+
+
+function heading(label) {
+    box(0, 0, 128, 11, 1);
+    center(2, label, 0);
+}
+
+function skill_row(y, id, name) {
+    let ink = skill_id != id;
+    if(!ink) box(0, y - 2, 128, 12, 1);
+    text_at(2, y, name, ink);
+    number(102, y, skill_cost(id), ink);
+    text_at(114, y, UI_AP, ink);
+}
+
+function skill_menu() {
+    box(0, 0, 128, 11, 1);
+    text_at(3, 2, UI_SKILLS, 0);
+    number(91, 2, ap, 0);
+    text_at(97, 2, UI_AP_CAP, 0);
+    skill_row(15, CLEAVE, UI_CLEAVE);
+    skill_row(28, FLURRY, UI_FLURRY);
+    skill_row(41, LAST_STAND, UI_STAND);
+    box(0, 51, 128, 1, 1);
+    if(skill_error > 0) {
+        banner(UI_LOW_AP);
+    } else if(skill_id == CLEAVE) {
+        center(55, UI_CLEAVE_DESC, 1);
+    } else if(skill_id == FLURRY) {
+        center(55, UI_FLURRY_DESC, 1);
+    } else if(hp < 30) {
+        center(55, UI_BONUS, 1);
+    } else {
+        center(55, UI_STAND_DESC, 1);
+    }
+}
+
+function help_actions() {
+    heading(UI_HELP);
+    center(13, UI_MOVE, 1);
+    center(23, UI_HIT_DESC, 1);
+    center(33, UI_PRICE, 1);
+    text_at(8, 43, UI_POTION_DESC, 1);
+    number(102, 43, potions, 1);
+    banner(UI_NEXT);
+}
+
+function help_defense() {
+    heading(UI_DEFENSE);
+    text_at(3, 13, UI_PARRY, 1);
+    text_at(3, 23, UI_DODGE, 1);
+    box(100, 13, 11, 6, 1);
+    for(let x = 89; x <= 121; x++) {
+        for(let y = 23; y <= 28; y++) {
+            if((x >= 100 && x <= 110) || (x + y) % 2 == 0) pixel(x,y,1);
+        }
+    }
+    meter(35, 820);
+    center(44, UI_COUNTER_DESC, 1);
+    banner(UI_PREVIOUS);
+}
+
+function menu_item(y, id, name) {
+    let focused = (panel == SETTINGS ? choice : menu) == id;
+    if(focused) {
+        box(7, y - 1, 114, 9, 1);
+        letter(10, y, 62, 0);
+        letter(113, y, 60, 0);
+    }
+    center(y, name, !focused);
+}
+
+function pause_screen() {
+    heading(UI_TITLE);
+    menu_item(13, 0, UI_RESUME);
+    menu_item(23, 1, UI_HELP);
+    menu_item(33, 2, UI_SETTINGS);
+    menu_item(43, 3, UI_RESTART);
+    menu_item(53, 4, UI_QUIT);
+}
+
+function settings_screen() {
+    heading(UI_SETTINGS);
+    center(14, UI_LANGUAGE, 1);
+    menu_item(26, E0_EN, UI_EN);
+    menu_item(39, E0_RU, UI_RU);
+    banner(UI_APPLY);
+}
+
+function results() {
+    heading(mode == VICTORY ? UI_VICTORY : UI_DEFEAT);
+    text_at(9, 14, UI_TURNS, 1);
+    number(101, 14, turn, 1);
+    text_at(9, 24, UI_PARRIES, 1);
+    number(101, 24, parries, 1);
+    text_at(9, 34, UI_DODGES, 1);
+    number(101, 34, dodges, 1);
+    text_at(9, 44, UI_COUNTERS, 1);
+    number(101, 44, counters, 1);
+    banner(UI_REPLAY);
+}
+
+function render() {
+    for(let i = 0; i < E0_SIZE; i++) e0_pixels[i] = 0;
+    if(panel == SKILLS) { skill_menu(); return; }
+    if(panel == PAUSE) { pause_screen(); return; }
+    if(panel == SETTINGS) { settings_screen(); return; }
+    if(panel == ACTION_HELP) { help_actions(); return; }
+    if(panel == DEFENSE_HELP) { help_defense(); return; }
+    if(panel == CONFIRM_RESET || panel == CONFIRM_EXIT) {
+        heading(UI_PAUSED);
+        if(panel == CONFIRM_RESET) center(22, UI_RESET_Q, 1);
+        else center(22, UI_EXIT_Q, 1);
+        center(35, UI_CANCEL, 1);
+        banner(UI_CONFIRM);
+        return;
+    }
+    if(mode == EXITING) {
+        heading(UI_TITLE);
+        center(27, UI_CLOSED, 1);
+        banner(UI_REPLAY);
+        return;
+    }
+    if(mode == VICTORY || mode == DEFEAT) { results(); return; }
+    scene();
+    if(mode == CHOICE) {
+        if(error_msg == 2) banner(UI_FULL);
+        else if(error_msg == 3) banner(UI_EMPTY);
+        else command_menu();
+    } else if(mode == WARNING) {
+        warning_screen();
+    } else if(mode == CHARGE) {
+        charge_screen();
+    } else if(mode == SECOND_PHASE) {
+        banner(UI_PHASE);
+    } else if(mode == ATTACK) {
+        if(move_id == HIT) banner(gain ? UI_HIT_GAIN : UI_HIT);
+        if(move_id == SKILL) {
+            if(skill_id == CLEAVE) banner(UI_CUT);
+            else if(skill_id == FLURRY) {
+                if(landed == 0) banner(UI_FLURRY);
+                else if(landed == 1) banner(UI_FLURRY_A);
+                else if(landed == 2) banner(UI_FLURRY_B);
+                else banner(UI_FLURRY_C);
+            } else banner(skill_damage == 120 ? UI_STAND_120 : UI_STAND_90);
+        }
+        if(move_id == COUNTER) banner(UI_COUNTER);
+        if(move_id == POTION) {
+            box(0, 52, 128, 12, 1);
+            text_at(28, 55, UI_HEAL_GAIN, 0);
+            number(70, 55, change, 0);
+            text_at(change < 10 ? 82 : 88, 55, UI_HP, 0);
+        }
+    } else if(mode == IMPACT) {
+        if(outcome == PARRIED) banner(gain ? UI_PARRY_GAIN : UI_PARRIED);
+        else if(outcome == EVADED) banner(UI_DODGED);
+        else {
+            box(0, 52, 128, 12, 1);
+            if(late == 2) text_at(31, 55, UI_MISSED, 0);
+            else if(late) text_at(25, 55, UI_LATE, 0);
+            else text_at(19, 55, UI_EARLY, 0);
+            letter(86, 55, 45, 0);
+            number(92, 55, strike_damage, 0);
+        }
+    }
+}
+
+function set_mode(next) {
+    mode = next;
+    elapsed = 0;
+    error_msg = 0;
+}
+
+function e0_set_language(value) {
+    language = value == E0_RU ? E0_RU : E0_EN;
+}
+
+function e0_language() {
+    return language;
+}
+
+function e0_reset() {
+    panel = BATTLE;
+    selected = HIT;
+    menu = 0;
+    ap = 3;
+    hp = 100;
+    enemy_hp = 240;
+    turn = 1;
+    phase = 1;
+    potions = 2;
+    parries = 0;
+    dodges = 0;
+    counters = 0;
+    streak = 0;
+    strike = 0;
+    pattern = NORMAL;
+    strike_count = 1;
+    strike_damage = 14;
+    pattern_count = 0;
+    available = 0;
+    delay_ms = 0;
+    skill_id = CLEAVE;
+    skill_error = 0;
+    skill_damage = 0;
+    move_id = HIT;
+    gain = 0;
+    anim = 0;
+    rng = 278;
+    set_mode(CHOICE);
+    render();
+}
+
+function start_attack(action) {
+    elapsed = 0;
+    if(action == SKILL && ap < skill_cost(skill_id)) { skill_error = 950; return; }
+    if(action == POTION && !potions) { error_msg = 3; return; }
+    if(action == POTION && hp == 100) { error_msg = 2; return; }
+    move_id = action;
+    panel = BATTLE;
+    gain = action == HIT && ap < 6;
+    if(action == HIT) ap = lesser(6, ap + 1);
+    if(action == SKILL) {
+        ap -= skill_cost(skill_id);
+        skill_damage = damage_per_hit(skill_id);
+    }
+    if(action == POTION) {
+        potions--;
+        change = lesser(40, 100 - hp);
+    }
+    if(action == COUNTER) counters++;
+    landed = 0;
+    set_mode(ATTACK);
+}
+
+// Start with a readable single strike. Draw without replacement within a phase,
+// bringing the two new patterns forward when the boss first changes phase.
+function prepare_wave() {
+    let options = phase == 1 ? 15 : 63;
+    let fresh = (1 << COMBO) | (1 << FURY);
+    if(available == 0) available = options;
+    let pool = available;
+    if(phase == 1 && pattern_count == 0) pool = 1 << NORMAL;
+    if(phase == 2 && pattern_count < 2) pool = available & fresh;
+    if((pool & (pool - 1)) != 0) pool &= ~(1 << pattern);
+    rng = (rng * 109 + anim + 89) % 65521;
+    let candidates = 0;
+    for(let id = NORMAL; id <= FURY; id++) {
+        if(pool & (1 << id)) candidates++;
+    }
+    let pick = rng % greater(1, candidates);
+    for(let id = NORMAL; id <= FURY; id++) {
+        if(pool & (1 << id)) {
+            if(pick == 0) { pattern = id; break; }
+            pick--;
+        }
+    }
+    available &= ~(1 << pattern);
+    pattern_count++;
+    strike_count = wave_size(pattern);
+    strike_damage = phase == 1 ? 14 : 19;
+    // Missing a long combination should not take nearly the whole life bar.
+    if(pattern == COMBO) strike_damage = 10;
+    if(pattern == FURY) strike_damage = 9;
+    strike = 0;
+    streak = 0;
+    set_mode(WARNING);
+}
+
+function next_strike() {
+    strike++;
+    duration = travel_ms(pattern, strike);
+    delay_ms = pattern == CRUSH ? 650 : 0;
+    set_mode(CHARGE);
+}
+
+function resolve(key) {
+    let pos = 1000 * (elapsed - delay_ms);
+    let diff = pos - 820 * duration;
+    if(diff < 0) diff = -diff;
+    gain = 0;
+    if(key == E0_OK && diff <= 65 * duration) {
+        outcome = PARRIED;
+        streak++;
+        parries++;
+        gain = ap < 6;
+        ap = lesser(6, ap + 1);
+    } else if(key == E0_DOWN && diff <= 180 * duration) {
+        outcome = EVADED;
+        dodges++;
+    } else {
+        outcome = MISSED;
+        late = key == E0_NONE ? 2 : (pos > 820 * duration);
+        hp = greater(0, hp - strike_damage);
+    }
+    set_mode(IMPACT);
+}
+
+function next_turn() {
+    turn++;
+    selected = HIT;
+    set_mode(CHOICE);
+}
+
+function phase_changed() {
+    if(phase == 1 && enemy_hp <= 120) {
+        phase = 2;
+        available = 0;
+        pattern_count = 0;
+        return 1;
+    }
+    return 0;
+}
+
+function advance(key) {
+    if(mode == EXITING || mode == VICTORY || mode == DEFEAT) {
+        if(key == E0_OK) e0_reset();
+        if(key == E0_BACK) set_mode(EXITING);
+    } else if(mode == CHOICE) {
+        if(error_msg && elapsed >= 1100) error_msg = 0;
+        if(key == E0_LEFT || key == E0_RIGHT) {
+            selected = (selected + (key == E0_LEFT ? 2 : 1)) % 3;
+            error_msg = 0;
+        }
+        if(key == E0_OK) {
+            if(selected == SKILL) {
+                panel = SKILLS;
+                skill_id = CLEAVE;
+                skill_error = 0;
+            } else start_attack(selected);
+        }
+    } else if(mode == ATTACK) {
+        let hits = flurry_active() ? 3 : 1;
+        if(landed < hits && enemy_hp > 0 && elapsed >= impact_time(landed)) {
+            landed++;
+            let dmg = move_id == HIT ? 24 : (move_id == SKILL ? skill_damage : 42);
+            if(move_id == POTION) hp += change;
+            else enemy_hp = greater(0, enemy_hp - dmg);
+        }
+        if(elapsed >= hero_time() || (enemy_hp == 0 && elapsed >= impact_time(landed - 1) + 375)) {
+            if(enemy_hp == 0) { set_mode(VICTORY); return; }
+            strike = 0;
+            streak = 0;
+            if(phase_changed()) set_mode(SECOND_PHASE);
+            else if(move_id == COUNTER) next_turn();
+            else prepare_wave();
+        }
+    } else if(mode == SECOND_PHASE && elapsed >= 1350) {
+        if(move_id == COUNTER) next_turn();
+        else prepare_wave();
+    } else if(mode == WARNING && elapsed >= WARNING_MS) {
+        next_strike();
+    } else if(mode == CHARGE) {
+        if(elapsed > duration + delay_ms) resolve(E0_NONE);
+        else if(key == E0_OK || key == E0_DOWN) resolve(key);
+    } else if(mode == IMPACT && elapsed >= rest_ms()) {
+        if(!hp) set_mode(DEFEAT);
+        else if(strike < strike_count) next_strike();
+        else if(streak == strike_count) start_attack(COUNTER);
+        else next_turn();
+    }
+}
+
+function navigate(key) {
+    if(panel == SKILLS) {
+        if(key == E0_BACK) panel = BATTLE;
+        if(key == E0_UP || key == E0_LEFT) skill_id = (skill_id + 2) % 3;
+        if(key == E0_DOWN || key == E0_RIGHT) skill_id = (skill_id + 1) % 3;
+        if(key != E0_NONE) skill_error = 0;
+        if(key == E0_OK) start_attack(SKILL);
+    } else if(panel == PAUSE) {
+        if(key == E0_UP || key == E0_LEFT) menu = (menu + 4) % 5;
+        if(key == E0_DOWN || key == E0_RIGHT) menu = (menu + 1) % 5;
+        if(key == E0_BACK) panel = BATTLE;
+        if(key == E0_OK) {
+            if(menu == 0) panel = BATTLE;
+            if(menu == 1) panel = ACTION_HELP;
+            if(menu == 2) {
+                choice = language;
+                panel = SETTINGS;
+            }
+            if(menu == 3) panel = CONFIRM_RESET;
+            if(menu == 4) panel = CONFIRM_EXIT;
+        }
+    } else if(panel == SETTINGS) {
+        if(key == E0_UP || key == E0_DOWN || key == E0_LEFT || key == E0_RIGHT)
+            choice = 1 - choice;
+        if(key == E0_OK) e0_set_language(choice);
+        if(key == E0_OK || key == E0_BACK) panel = PAUSE;
+    } else if(panel == ACTION_HELP || panel == DEFENSE_HELP) {
+        if(key == E0_BACK) panel = PAUSE;
+        else if(key == E0_LEFT) panel = panel == DEFENSE_HELP ? ACTION_HELP : PAUSE;
+        else if(key == E0_RIGHT || key == E0_OK) panel = panel == ACTION_HELP ? DEFENSE_HELP : PAUSE;
+        else if(key == E0_UP || key == E0_DOWN) panel = panel == ACTION_HELP ? DEFENSE_HELP : ACTION_HELP;
+    } else {
+        if(key == E0_BACK) panel = PAUSE;
+        if(key == E0_OK && panel == CONFIRM_RESET) e0_reset();
+        if(key == E0_OK && panel == CONFIRM_EXIT) {
+            panel = BATTLE;
+            set_mode(EXITING);
+        }
+    }
+}
+
+function e0_step(milliseconds, button) {
+    let dt = lesser(100, greater(0, milliseconds));
+    if(panel != BATTLE) {
+        if(panel == SKILLS) skill_error = greater(0, skill_error - dt);
+        navigate(button);
+    } else if(button == E0_BACK && mode != VICTORY && mode != DEFEAT && mode != EXITING) {
+        menu = 0;
+        panel = PAUSE;
+    } else {
+        anim = (anim + dt) % 58880;
+        elapsed = lesser(60000, elapsed + dt);
+        advance(button);
+    }
+    render();
+}
+
+function e0_exit_requested() {
+    return mode == EXITING;
+}
+
+function e0_active() {
+    return panel == BATTLE && mode != CHOICE &&
+           mode != DEFEAT && mode != VICTORY && mode != EXITING;
+}
+
+
+const unit=document.querySelector('.unit');
+const pref='expedition0.language';
+const canvas=document.querySelector('canvas');
+const keyLabels=[...document.querySelectorAll('button')];
+const labels=[unit,canvas,...keyLabels];
+const labelsEn=labels.map(el=>el.getAttribute('aria-label'));
+const labelsRu=['Симулятор Flipper Zero','Экспедиция 0. Стрелки выбирают действие, Enter подтверждает, Esc открывает меню паузы.','Вверх','Вправо','Вниз','Влево','ОК','Назад'];
+let shown=-1;
+function syncLanguage(){
+    const lang=e0_language();
+    if(lang===shown)return;
+    const ru=lang===E0_RU;
+    document.documentElement.lang=ru?'ru':'en';
+    document.title=(ru?'Экспедиция 0':'Expedition 0')+' · Flipper Zero · 128×64';
+    labels.forEach((el,i)=>el.setAttribute('aria-label',(ru?labelsRu:labelsEn)[i]));
+    if(shown>=0){
+        try{localStorage.setItem(pref,ru?'ru':'en')}catch{}
+    }
+    shown=lang;
+}
+const lcd=document.querySelector('canvas').getContext('2d',{alpha:false});
+const image=lcd.createImageData(128,64);
+const raw=new Uint32Array(image.data.buffer);
+const colours=[0xff43adff,0xff121920];
+function display(){
+    syncLanguage();
+    for(let i=0;i<8192;i++) raw[i]=colours[(e0_pixels[i>>3]>>(i&7))&1];
+    lcd.putImageData(image,0,0);
+}
+function sizeCase(){
+    const portrait=matchMedia('(max-aspect-ratio:10/11)').matches;
+    const maxScale=Math.min((innerWidth*.975)/(portrait?154:203),innerHeight*.93/(portrait?158:99));
+    const scale=maxScale>=3?Math.floor(maxScale):maxScale;
+    unit.style.setProperty('--u',scale+'px');
+}
+window.addEventListener('resize',sizeCase);
+sizeCase();
+let previous=performance.now();
+function step(key){
+    const now=performance.now();
+    const dt=Math.max(0,Math.floor(now-previous));
+    previous+=dt;
+    e0_step(dt,key);
+    display();
+}
+function update(now){
+    if(now-previous>=24) step(E0_NONE);
+    requestAnimationFrame(update);
+}
+const keymap={ArrowLeft:E0_LEFT,ArrowRight:E0_RIGHT,ArrowUp:E0_UP,ArrowDown:E0_DOWN,
+ Enter:E0_OK,NumpadEnter:E0_OK,Space:E0_OK,Escape:E0_BACK,Backspace:E0_BACK};
+const keys=keyLabels;
+function push(el){
+    el.classList.add('pressed');
+    clearTimeout(el.timer);
+    el.timer=setTimeout(()=>el.classList.remove('pressed'),130);
+    step(Number(el.dataset.key));
+}
+for(const button of keys){
+    button.addEventListener('pointerdown',e=>{
+        if(e.button===0&&e.isPrimary){e.preventDefault();push(button)}
+    });
+    button.addEventListener('click',e=>{if(e.detail===0)push(button)});
+}
+window.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.altKey||e.metaKey||!keymap[e.code])return;
+    e.preventDefault();
+    if(!e.repeat)push(keys.find(k=>Number(k.dataset.key)===keymap[e.code]));
+});
+function pauseOnBlur(){if(e0_active()) step(E0_BACK)}
+window.addEventListener('blur',pauseOnBlur);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseOnBlur()});
+try{e0_set_language(localStorage.getItem(pref)==='ru'?E0_RU:E0_EN)}catch{e0_set_language(E0_EN)}
+e0_reset();
+display();
+requestAnimationFrame(update);
+</script>
+</body>
+</html>

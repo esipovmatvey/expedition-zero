@@ -1,0 +1,13 @@
+App(
+    appid="expedition_zero",
+    name="Expedition 0",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="expedition_zero_app",
+    requires=["gui"],
+    stack_size=2048,
+    fap_version=(0, 5),
+    fap_category="Games",
+    fap_description="One-bit turn-based duel with timed parries and dodges.",
+    fap_icon="expedition.png",
+)
+

@@ -1,0 +1,79 @@
+ATTACK|ATTACK|АТАКА
+SKILL|SKILL|НАВЫК
+HEAL|HEAL|ПИТЬ
+NORMAL|THE GUARDIAN ADVANCES|СТРАЖ НАСТУПАЕТ
+NORMAL_HINT|WITH A STEADY SWING|И ПЛАВНО БЬЁТ
+QUICK|THE GUARDIAN DASHES|СТРАЖ ДЕЛАЕТ РЫВОК
+QUICK_HINT|AT LIGHTNING SPEED|МОЛНИЕНОСНЫЙ УДАР
+THRUST|THE GUARDIAN LUNGES|СТРАЖ ДЕЛАЕТ ВЫПАДЫ
+THRUST_HINT|IN A STEADY RHYTHM|В РОВНОМ ТЕМПЕ
+CRUSH|THE GUARDIAN WINDS UP|СТРАЖ ЗАМАХИВАЕТСЯ
+CRUSH_HINT|FOR A DELAYED BLOW|И МЕДЛИТ С УДАРОМ
+COMBO|THE GUARDIAN ATTACKS|СТРАЖ АТАКУЕТ
+COMBO_HINT|IN A RAPID FLURRY|БЫСТРОЙ СЕРИЕЙ УДАРОВ
+FURY|THE GUARDIAN RAGES|СТРАЖ В ЯРОСТИ
+FURY_HINT|EACH BLOW IS FASTER|КАЖДЫЙ УДАР БЫСТРЕЕ
+AP|AP|ОД
+SKILLS|SKILLS|НАВЫКИ
+AP_CAP|/6 AP|/6 ОД
+CLEAVE|CLEAVE|РАССЕЧЕНИЕ
+FLURRY|FLURRY|ГРАД УДАРОВ
+STAND|LAST STAND|ПОСЛЕДНИЙ РУБЕЖ
+LOW_AP|NOT ENOUGH AP|НЕ ХВАТАЕТ ОД
+CLEAVE_DESC|45 DAMAGE|45 УРОНА
+FLURRY_DESC|3 HITS X 20 DAMAGE|3 УДАРА ПО 20 УРОНА
+BONUS|120 DMG  BONUS ACTIVE|120 УРОНА С БОНУСОМ
+STAND_DESC|90 DMG  +30 IF HP<30|90 УР. +30 ПРИ ОЗ<30
+HELP|HOW TO PLAY|КАК ИГРАТЬ
+MOVE|< > SELECT   OK USE|< > ВЫБОР  ОК ПРИНЯТЬ
+HIT_DESC|ATTACK  24 DMG  +1 AP|АТАКА 24 УРОНА  +1 ОД
+PRICE|SKILLS COST 2-5 AP|НАВЫКИ СТОЯТ 2-5 ОД
+POTION_DESC|HEAL  +40 HP  X|ЗЕЛЬЕ +40 ОЗ  Х
+NEXT|< BACK     DEFENSE >|< НАЗАД     ЗАЩИТА >
+DEFENSE|DEFENSE|ЗАЩИТА
+PARRY|OK    PARRY|ОК    ПАРИРОВКА
+DODGE|DOWN  DODGE|ВНИЗ  УКЛОН
+COUNTER_DESC|PARRY ALL TO COUNTER|ОТБЕЙ ВСЁ ДЛЯ ОТВЕТА
+PREVIOUS|< MOVES      OK BACK|< ПРИЁМЫ     ОК НАЗАД
+TITLE|EXPEDITION 0|ЭКСПЕДИЦИЯ 0
+RESUME|RESUME|ПРОДОЛЖИТЬ
+SETTINGS|SETTINGS|НАСТРОЙКИ
+RESTART|RESTART|НАЧАТЬ ЗАНОВО
+QUIT|QUIT|ВЫЙТИ
+LANGUAGE|LANGUAGE|ЯЗЫК
+EN|ENGLISH|ENGLISH
+RU|РУССКИЙ|РУССКИЙ
+APPLY|OK  SAVE|ОК  СОХРАНИТЬ
+VICTORY|VICTORY|ПОБЕДА
+DEFEAT|DEFEAT|ПОРАЖЕНИЕ
+TURNS|TURNS|ХОДЫ
+PARRIES|PARRIES|ПАРИРОВАНИЯ
+DODGES|DODGES|УКЛОНЕНИЯ
+COUNTERS|COUNTERS|КОНТРАТАКИ
+REPLAY|OK  PLAY AGAIN|ОК  ИГРАТЬ ЕЩЁ
+PAUSED|PAUSED|ПАУЗА
+RESET_Q|RESTART THE FIGHT?|НАЧАТЬ БОЙ ЗАНОВО?
+EXIT_Q|QUIT THE GAME?|ВЫЙТИ ИЗ ИГРЫ?
+CANCEL|BACK TO CANCEL|НАЗАД ДЛЯ ОТМЕНЫ
+CONFIRM|OK  CONFIRM|ОК  ПОДТВЕРДИТЬ
+CLOSED|GAME CLOSED|ИГРА ЗАКРЫТА
+FULL|HP ALREADY FULL|ЗДОРОВЬЕ ПОЛНОЕ
+EMPTY|NO POTIONS LEFT|ЗЕЛЬЯ ЗАКОНЧИЛИСЬ
+PHASE|PHASE II  NEW ATTACKS|ФАЗА II  НОВЫЕ АТАКИ
+HIT_GAIN|ATTACK  -24    +1 AP|АТАКА  -24    +1 ОД
+HIT|ATTACK  -24|АТАКА  -24
+CUT|CLEAVE  -45|РАССЕЧЕНИЕ  -45
+FLURRY_A|FLURRY  20 TOTAL|ГРАД УДАРОВ  ИТОГ 20
+FLURRY_B|FLURRY  40 TOTAL|ГРАД УДАРОВ  ИТОГ 40
+FLURRY_C|FLURRY  60 TOTAL|ГРАД УДАРОВ  ИТОГ 60
+STAND_120|LAST STAND  -120|ПОСЛЕДНИЙ РУБЕЖ -120
+STAND_90|LAST STAND  -90|ПОСЛЕДНИЙ РУБЕЖ -90
+COUNTER|COUNTER  -42|КОНТРАТАКА  -42
+HEAL_GAIN|HEAL  +|ЗЕЛЬЕ +
+HP|HP|ОЗ
+PARRY_GAIN|PARRIED  +1 AP|ПАРИРОВАНИЕ  +1 ОД
+PARRIED|PARRIED|ПАРИРОВАНИЕ
+DODGED|DODGED|УКЛОНЕНИЕ
+MISSED|MISSED|ПРОМАХ
+LATE|TOO LATE|ПОЗДНО
+EARLY|TOO EARLY|РАНО

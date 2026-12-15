@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191a1c">
+<title>Expedition 0 · Flipper Zero · 128×64</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#34363b 0%,#1d1e22 55%,#111214 100%);color:#242124;user-select:none;overflow:hidden}
+body:before{content:"";position:absolute;inset:0;background:radial-gradient(#0003 .8px,transparent 1px);background-size:5px 5px}
+.unit{--u:1px;position:relative;font-size:var(--u);width:203em;height:92em;border-radius:13em 20em 20em 13em;background:linear-gradient(151deg,#eeede7 3%,#e0dfd9 85%);box-shadow:inset .25em .6em .5em #fff9,inset -.5em -.6em .8em #8d8a7866,0 1.4em 0 #b9b8af,0 1.9em 0 #858580,0 3em 3em #0005,0 10em 14em #0007}
+.unit:before{content:"";position:absolute;inset:2em;border-radius:11em 18em 18em 11em;border:.17em solid #bfbeb7;box-shadow:inset .1em .2em .25em #fff8,0 .17em .2em #fffd}
+.bezel{position:absolute;left:6em;top:7em;padding:5em;border-radius:7em;background:linear-gradient(148deg,#2c2d30,#151518);box-shadow:0 0 0 .45em #b8b7b0,0 .75em .25em #fff,0 -.6em .35em #8c8b83,inset 0 .35em .4em #ffffff32}
+.screen{background:#ffad43;padding:2em;box-shadow:0 0 0 .7em #0d0e10,inset .3em .4em .6em #99511b77,inset 0 0 1.6em #ffca58;border-radius:2.1em}
+canvas{display:block;width:128em;height:64em;image-rendering:pixelated;image-rendering:crisp-edges}
+.dial{width:41em;height:41em;border-radius:50%;position:absolute;top:14em;right:9em;background:#332a23;box-shadow:0 -.5em .4em #a19f96,0 .55em .3em white,0 0 0 .7em #c6c5bd}
+.wheel{position:absolute;inset:.8em;border-radius:50%;background:radial-gradient(circle,#d04911 0,#e2510e 34%,#ff6519 36%,#ff701d 65%,#f25813 69%,#f57e3d 72%);box-shadow:0 .45em .2em #87380b,inset 0 .55em .35em #ffac68,inset -.15em -.18em .25em #bd3b00}
+button{position:absolute;touch-action:none;border:0;padding:0;margin:0;font:inherit;color:#fff4de;background:none;cursor:pointer;display:grid;place-items:center;outline-offset:.25em}
+button:focus-visible{outline:.42em solid #524e48}
+.dir{width:14em;height:11.5em;left:13.5em;top:.3em;border-radius:50%;transform-origin:7em 20.2em;transform:rotate(var(--a))}
+.dir:after{content:"";border-left:2.6em solid transparent;border-right:2.6em solid transparent;border-bottom:3em solid #ffebcf;filter:drop-shadow(0 .3em .1em #ad4715)}
+.dir.pressed,.dir:active{background:#83370d40}
+.dir.pressed:after{border-bottom-color:white;transform:translateY(.5em)}
+.ok,.back{border-radius:50%;background:linear-gradient(140deg,#ff822c,#f95d12);box-shadow:0 .4em .6em #6b2706,0 0 0 .5em #a43d08,inset 0 .45em .35em #ffab66,inset 0 -.3em .4em #d74b08}
+.ok{inset:11.6em;width:17.8em;height:17.8em}
+.ok span{font:bold 4.7em/1 Arial,sans-serif;letter-spacing:.02em;text-shadow:0 .05em .07em #bb4908}
+button:hover{filter:brightness(1.05)}
+.ok.pressed,.back.pressed,.ok:active,.back:active{filter:brightness(.91);transform:translateY(.4em);box-shadow:0 0 0 .6em #762f0d,inset .5em .5em 1em #88370499}
+.back{width:16em;height:16em;right:11em;top:63em;box-shadow:0 .2em .5em #964007,0 0 0 .55em #37271d,0 0 0 1.1em #bfbdb4,0 1.2em .4em .65em #fff,inset 0 .45em .35em #ffae67,inset 0 -.35em .5em #de540f}
+.back svg{width:8em;height:8em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.led{position:absolute;right:16em;top:6.5em;width:2em;height:2em;border-radius:50%;background:#666660;box-shadow:0 .2em .2em white,inset .2em .25em .4em #1118}
+.vents{position:absolute;top:62em;right:34em;display:flex;gap:1.6em;transform:rotate(21deg)}
+.vents i{height:13em;width:1.45em;background:#64625f;border-radius:2em;box-shadow:inset .35em .15em .55em #252522,.16em .28em .1em #fff}
+.vents i:nth-child(1),.vents i:last-child{height:8.5em;margin-top:2.25em}
+.vents i:nth-child(2),.vents i:nth-child(4){height:11.5em;margin-top:.75em}
+@media(max-aspect-ratio:10/11){
+ .unit{width:154em;height:153em;border-radius:13em 13em 21em 21em}
+ .unit:before{border-radius:11em 11em 19em 19em}
+ .dial{top:73em;left:15em;font-size:1.25em}
+ .back{top:76em;right:12em;font-size:1.5em}
+ .led{right:13em;top:91em}
+ .vents{top:100em;right:33em}
+}
+</style>
+</head>
+<body>
+<main class="unit" aria-label="Flipper Zero simulator">
+<div class="bezel"><div class="screen"><canvas width="128" height="64" aria-label="Expedition 0. Use the arrow keys to select a move and Enter to confirm. Press Escape for the pause menu and How to Play."></canvas></div></div>
+<div class="led"></div>
+<div class="dial">
+ <div class="wheel"></div>
+ <button data-key="3" class="dir" style="--a:0deg" aria-label="Up"></button>
+ <button data-key="2" class="dir" style="--a:90deg" aria-label="Right"></button>
+ <button data-key="4" class="dir" style="--a:180deg" aria-label="Down"></button>
+ <button data-key="1" class="dir" style="--a:270deg" aria-label="Left"></button>
+ <button data-key="5" class="ok" aria-label="OK"><span>OK</span></button>
+</div>
+<div class="vents"><i></i><i></i><i></i><i></i><i></i></div>
+<button data-key="6" class="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M10 5 4 11l6 6M5 11h10q5 0 5 6v2"/></svg></button>
+</main>
+<script>
+'use strict';
+/* BATTLE */
+const unit=document.querySelector('.unit');
+const pref='expedition0.language';
+const canvas=document.querySelector('canvas');
+const keyLabels=[...document.querySelectorAll('button')];
+const labels=[unit,canvas,...keyLabels];
+const labelsEn=labels.map(el=>el.getAttribute('aria-label'));
+const labelsRu=['Симулятор Flipper Zero','Экспедиция 0. Стрелки выбирают действие, Enter подтверждает, Esc открывает меню паузы.','Вверх','Вправо','Вниз','Влево','ОК','Назад'];
+let shown=-1;
+function syncLanguage(){
+    const lang=e0_language();
+    if(lang===shown)return;
+    const ru=lang===E0_RU;
+    document.documentElement.lang=ru?'ru':'en';
+    document.title=(ru?'Экспедиция 0':'Expedition 0')+' · Flipper Zero · 128×64';
+    labels.forEach((el,i)=>el.setAttribute('aria-label',(ru?labelsRu:labelsEn)[i]));
+    if(shown>=0){
+        try{localStorage.setItem(pref,ru?'ru':'en')}catch{}
+    }
+    shown=lang;
+}
+const lcd=document.querySelector('canvas').getContext('2d',{alpha:false});
+const image=lcd.createImageData(128,64);
+const raw=new Uint32Array(image.data.buffer);
+const colours=[0xff43adff,0xff121920];
+function display(){
+    syncLanguage();
+    for(let i=0;i<8192;i++) raw[i]=colours[(e0_pixels[i>>3]>>(i&7))&1];
+    lcd.putImageData(image,0,0);
+}
+function sizeCase(){
+    const portrait=matchMedia('(max-aspect-ratio:10/11)').matches;
+    const maxScale=Math.min((innerWidth*.975)/(portrait?154:203),innerHeight*.93/(portrait?158:99));
+    const scale=maxScale>=3?Math.floor(maxScale):maxScale;
+    unit.style.setProperty('--u',scale+'px');
+}
+window.addEventListener('resize',sizeCase);
+sizeCase();
+let previous=performance.now();
+function step(key){
+    const now=performance.now();
+    const dt=Math.max(0,Math.floor(now-previous));
+    previous+=dt;
+    e0_step(dt,key);
+    display();
+}
+function update(now){
+    if(now-previous>=24) step(E0_NONE);
+    requestAnimationFrame(update);
+}
+const keymap={ArrowLeft:E0_LEFT,ArrowRight:E0_RIGHT,ArrowUp:E0_UP,ArrowDown:E0_DOWN,
+ Enter:E0_OK,NumpadEnter:E0_OK,Space:E0_OK,Escape:E0_BACK,Backspace:E0_BACK};
+const keys=keyLabels;
+function push(el){
+    el.classList.add('pressed');
+    clearTimeout(el.timer);
+    el.timer=setTimeout(()=>el.classList.remove('pressed'),130);
+    step(Number(el.dataset.key));
+}
+for(const button of keys){
+    button.addEventListener('pointerdown',e=>{
+        if(e.button===0&&e.isPrimary){e.preventDefault();push(button)}
+    });
+    button.addEventListener('click',e=>{if(e.detail===0)push(button)});
+}
+window.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.altKey||e.metaKey||!keymap[e.code])return;
+    e.preventDefault();
+    if(!e.repeat)push(keys.find(k=>Number(k.dataset.key)===keymap[e.code]));
+});
+function pauseOnBlur(){if(e0_active()) step(E0_BACK)}
+window.addEventListener('blur',pauseOnBlur);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseOnBlur()});
+try{e0_set_language(localStorage.getItem(pref)==='ru'?E0_RU:E0_EN)}catch{e0_set_language(E0_EN)}
+e0_reset();
+display();
+requestAnimationFrame(update);
+</script>
+</body>
+</html>
