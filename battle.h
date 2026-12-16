@@ -33,3 +33,10 @@ int e0_frequency(void);
 int e0_strength(void);
 
 int e0_redraw(int dt, int key);
+
+int e0_trail(void);
+void e0_progress(int v);
+int e0_options(void);
+void e0_config(int v);
+int e0_vibration(void);
+void e0_restore_notice(int status);

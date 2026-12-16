@@ -125,14 +125,81 @@ function speaker(dt){
     lastLevel=level;
     lastFrequency=hz;
 }
-let lastItems=-1,lastSave=-1,lastVolume=-1;
-function persist(){
-    if(lastItems===e0_extra()&&lastSave===e0_saved()&&lastVolume===e0_volume())return;
-    lastItems=e0_extra();lastSave=e0_saved();lastVolume=e0_volume();
+const saveKey='expedition0.slot12.';
+let active=-1,sequence=0,previousState='',previousControls='',retryAt=0,reported=false;
+function crc32(words){
+    let value=-1;
+    for(let word of words){
+        for(let i=0;i<4;i++){
+            value^=word&255;
+            for(let j=0;j<8;j++)value=value&1?(value>>>1)^0xedb88320:value>>>1;
+            word>>>=8;
+        }
+    }
+    return ~value>>>0;
+}
+function stateKey(){return [e0_saved(),e0_extra(),e0_trail()].join(',')}
+function controlsKey(){return [e0_options(),e0_volume()].join(',')}
+function restore(){
+    let sound=2,options=0,best=null,damaged=false;
     try{
-        localStorage.setItem('expedition0.coast10',JSON.stringify([lastSave,lastItems]));
-        localStorage.setItem('expedition0.volume',String(lastVolume));
+        sound=Number(localStorage.getItem('expedition0.volume')??2);
+        options=Number(localStorage.getItem('expedition0.options')??0);
+        for(let slot=0;slot<2;slot++){
+            const data=localStorage.getItem(saveKey+slot);
+            if(data===null)continue;
+            try{
+                const r=JSON.parse(data);
+                if(!Array.isArray(r)||r.length!==6||r.some(v=>!Number.isInteger(v)||v<0||v>0xffffffff)||
+                   r[0]!==0x01013045||!r[1]||r[1]>2147483646||r[4]>7||r[5]!==crc32(r.slice(0,5)))throw Error();
+                e0_load(r[2],r[3],sound);
+                if(!e0_saved())throw Error();
+                if(!best||((r[1]-sequence+2147483646)%2147483646)<1073741824){
+                    best=r;active=slot;sequence=r[1];
+                }
+            }catch{damaged=true}
+        }
+        if(!best){
+            const legacy=localStorage.getItem('expedition0.coast10');
+            if(legacy!==null){
+                try{
+                    const [save,items]=JSON.parse(legacy);
+                    e0_load(save|0,items|0,sound);
+                    if(e0_saved())best=[0,0,save|0,items|0,0];
+                    else if(save||items)damaged=true;
+                }catch{damaged=true}
+            }
+        }
     }catch{}
+    e0_config(Number.isInteger(options)&&options>=0&&options<12?options:0);
+    e0_progress(best?.[4]??0);
+    e0_load(best?.[2]??0,best?.[3]??0,Number.isInteger(sound)?sound:2);
+    e0_reset();
+    if(damaged)e0_restore_notice(best?1:2);
+    previousState=stateKey();previousControls=controlsKey();
+}
+function persist(){
+    if(performance.now()<retryAt)return;
+    try{
+        if(previousControls!==controlsKey()){
+            localStorage.setItem('expedition0.volume',String(e0_volume()));
+            localStorage.setItem('expedition0.options',String(e0_options()));
+            previousControls=controlsKey();
+        }
+        if(e0_saved()&&previousState!==stateKey()){
+            const slot=active===0?1:0;
+            const r=[0x01013045,sequence%2147483646+1,e0_saved(),e0_extra(),e0_trail()];
+            const data=JSON.stringify([...r,crc32(r)]);
+            localStorage.setItem(saveKey+slot,data);
+            if(localStorage.getItem(saveKey+slot)!==data)throw Error();
+            active=slot;sequence=r[1];previousState=stateKey();
+        }
+        reported=false;
+    }catch{
+        retryAt=performance.now()+2000;
+        if(!reported)e0_save_failed();
+        reported=true;
+    }
 }
 let previous=performance.now();
 function step(key){
@@ -172,10 +239,7 @@ function pauseOnBlur(){if(e0_active()) step(E0_BACK);if(gainNode){gainNode.gain.
 window.addEventListener('blur',pauseOnBlur);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseOnBlur()});
 try{e0_set_language(localStorage.getItem(pref)==='ru'?E0_RU:E0_EN)}catch{e0_set_language(E0_EN)}
-try{
-    const savedPair=JSON.parse(localStorage.getItem('expedition0.coast10')||'[0,0]');e0_load(savedPair[0]|0,savedPair[1]|0,Number(localStorage.getItem('expedition0.volume')??2));
-}catch{e0_load(0,0,2)}
-e0_reset();
+restore();
 display();
 requestAnimationFrame(update);
 </script>

@@ -22,7 +22,8 @@ for line in (root/'tools'/'strings.txt').read_text('utf-8').splitlines():
         strings.extend(map(glyph_id, label))
         strings.append(0)
 data['e0_strings'] = strings
-import json,textwrap
+import json
+from functools import lru_cache
 tools=root/'tools'
 tiles=[list(bytes.fromhex(t)) for t in json.loads((tools/'scenes.json').read_text('utf8'))]
 data.pop('bg_world')
@@ -30,31 +31,46 @@ data.pop('bg_vista')
 data['views']=sum(tiles[:3],[])
 data['shots']=sum(tiles[4:7],[])
 data['coast']=tiles[3]
+data['skyline']=list(bytes.fromhex((tools/'horizon.hex').read_text('utf8')))
+assert len(data['skyline'])==1024
 assert list(map(len,(data['views'],data['shots'],data['coast'])))==[3072,2112,4608]
 data.update(json.loads((tools/'layout.json').read_text('utf8')))
 offsets={k:int(v) for k,v in re.findall(r'#define UI_(\w+) (\d+)', '\n'.join(header))}
-data['node_names']=[b for k in 'CAMP LIGHT WOOD PIER MARKET CAMP TOWN RUIN CAVE ARCHIVE ALTAR BRIDGE CAMP BELLS CLINIC JETTY CAMP GATE'.split() for b in (offsets[k]&255,offsets[k]>>8)]
+data['node_names']=[b for k in 'CAMP LIGHT WOOD PIER MARKET CAMP TOWN RUIN CAVE ARCHIVE ALTAR BRIDGE CAMP BELLS CLINIC JETTY CAMP GATE_SITE'.split() for b in (offsets[k]&255,offsets[k]>>8)]
 data['route_names']=[b for k in 'CAMP R_LIGHT R_WOOD R_PIER R_MARKET CAMP TOWN RUIN CAVE R_ARCHIVE ALTAR R_BRIDGE CAMP BELLS CLINIC JETTY CAMP R_GATE'.split() for b in (offsets[k]&255,offsets[k]>>8)]
 data['journal']=[]
 data['chapters']=[]
 for pair in json.loads((tools/'journal.json').read_text('utf8')):
     for sentence in pair:
         t=sentence.upper().replace('’',"'").replace('«','"').replace('»','"').replace('“','"').replace('”','"')
-        assert set(t)<=set(glyphs),set(t)-set(glyphs)
-        wrap=lambda s:textwrap.wrap(s,21,break_long_words=False,break_on_hyphens=False)
-        lines=wrap(t)
-        if len(data["chapters"]) < 12: assert len(lines) <= (1,2,6)[len(data["chapters"])//4],lines
-        if len(lines)>6:
-            choices=[]
-            for j,c in enumerate(t):
-                if c!=' ':continue
-                a,b=wrap(t[:j]),wrap(t[j+1:])
-                if max(len(a),len(b))>6:continue
-                score=abs(len(a)-len(b))+(0 if t[j-1] in '.?!' else 2 if t[j-1]==',' else 7)
-                if len(a[-1].split()[-1])<=2:score+=4
-                choices.append((score,a,b))
-            _,a,b=min(choices)
-            lines=a+['']*(6-len(a))+b
+        assert set(t.replace(chr(10),""))<=set(glyphs),set(t)-set(glyphs)
+        # Balance each paragraph without splitting words or leaving particles behind.
+        def balance(paragraph):
+            words=paragraph.split()
+            @lru_cache(None)
+            def best(i,rows):
+                if i==len(words):return (0,[])
+                if not rows:return (10**8,[])
+                options=[]
+                for stop in range(i+1,len(words)+1):
+                    line=' '.join(words[i:stop])
+                    if len(line)>21:break
+                    score,tail=best(stop,rows-1)
+                    score+=60+(21-len(line))**2
+                    if tail and words[stop-1].strip('"') in 'И В С К А О У Я НО НА ИЗ ЗА ОТ ДО ПО НЕ THE OF TO A AN MY AT BY IN AND'.split():score+=480
+                    if not tail and len(line)<6:score+=95
+                    if tail and line[-1] in '.?!':score-=18
+                    options.append((score,[line]+tail))
+                return min(options,default=(10**8,[]))
+            score,lines=best(0,6)
+            assert score<10**8,paragraph
+            return lines
+        lines=[]
+        for para in t.splitlines():
+            if lines:lines.append('')
+            lines.extend(balance(para))
+        assert len(lines)<=6,(t,lines)
+        if len(data['chapters'])<12:assert len(lines)<=(1,2,6)[len(data['chapters'])//4],lines
         pos=len(data['journal'])
         data['chapters'].extend([pos&255,pos>>8])
         for line in lines:

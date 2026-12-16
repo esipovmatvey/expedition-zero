@@ -1,0 +1,8 @@
+# Local builds and caches
+.ufbt/
+.sconsign.dblite
+build/
+dist/
+__pycache__/
+*.py[cod]
+trip.json

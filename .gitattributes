@@ -1,0 +1,6 @@
+# Keep generated outputs out of the default source diff
+/art.h linguist-generated=true
+/Expedition-0.html linguist-generated=true
+*.fap binary
+*.gif binary
+*.png binary

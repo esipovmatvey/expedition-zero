@@ -91,7 +91,8 @@ CAVE|CAVERN|ПЕЩЕРА
 TOWN|VILLAGE|ПОСЁЛОК
 ALTAR|SHRINE|СВЯТИЛИЩЕ
 GATE|GATEKEEPER|ПРИВРАТНИК
-CHAPTER|THOSE WHO REMAIN|ТЕ, КТО ОСТАЛСЯ
+GATE_SITE|EAST GATE|ВОСТОЧНЫЕ ВОРОТА
+CHAPTER|ACROSS THE SEA|ПО ТУ СТОРОНУ МОРЯ
 MAP1|FLAG  YOUR LOCATION|ФЛАГ  ВЫ ЗДЕСЬ
 MAP2|ARROWS  SELECT A ROAD|СТРЕЛКИ  ВЫБОР ПУТИ
 MAP3|OK  TRAVEL OR ENTER|ОК  ИДТИ ИЛИ ВОЙТИ
@@ -148,7 +149,7 @@ BOUGHT|GULL ACQUIRED|ЧАЙКА В ИНВЕНТАРЕ
 GAIN|+4 COINS|+4 МОНЕТЫ
 PORT|QUAY MARKET|РЫНОК У ПРИЧАЛА
 PORT2|OK  VISIT MERCHANT|ОК  К ТОРГОВЦУ
-CAST|OK  CAST LINE|ОК  ЗАБРОСИТЬ ЛЕСКУ
+CAST|OK  CAST LINE|ОК  ЗАБРОСИТЬ УДОЧКУ
 WAIT|WAIT FOR A BITE...|ЖДИ ПОКЛЁВКИ...
 REEL|OK  REEL IN!|ОК  ПОДСЕКАЙ!
 MISS|THE FISH GOT AWAY|РЫБА СОРВАЛАСЬ
@@ -161,8 +162,8 @@ GET_LENS2|THE OLD LIGHTHOUSE.|НА СТАРОМ МАЯКЕ.
 B1|THE WINCH IS READY.|ЛЕБЁДКА ГОТОВА.
 B2|LOWER THE BRIDGE?|ОПУСТИТЬ МОСТ?
 B3|OK  LOWER BRIDGE|ОК  ОПУСТИТЬ МОСТ
-B4|FIND THE BRIDGE|НАЙДИ СМОТРИТЕЛЯ
-B5|KEEPER IN THE VILLAGE|МОСТА В ПОСЁЛКЕ
+B4|ASK FOR THE KEY|СПРОСИ ПРО КЛЮЧ
+B5|IN THE VILLAGE.|В ПОСЁЛКЕ.
 E1|PLAY THE OLD TUNE|СЫГРАЙ СТАРЫЙ НАПЕВ
 E2|< LOW      HIGH >|< НИЗКАЯ   ВЫСОКАЯ >
 E3|TRY A DIFFERENT TUNE|ПОПРОБУЙ ЕЩЁ РАЗ
@@ -186,7 +187,7 @@ HIT_GAIN2|ATTACK  -20    +1 AP|АТАКА  -20    +1 ОД
 COUNTER1|COUNTER  -32|КОНТРАТАКА  -32
 COUNTER2|COUNTER  -64|КОНТРАТАКА  -64
 NEXT9|OK >|ОК >
-RETURN9|REST BRINGS FOES BACK|ВРАГИ ВОЗРОДЯТСЯ
+RETURN9|SOME FOES RETURN|ЧАСТЬ ВРАГОВ ВЕРНЁТСЯ
 COUNTER2LINE|TO COUNTERATTACK|ДЛЯ ПАРИРОВАНИЯ
 LEAVEPIER|BACK  EXIT|НАЗАД  ВЫХОД
 B6|LOWER THE BRIDGE|ОПУСТИ МОСТ
@@ -201,7 +202,7 @@ USED|HEALTH RESTORED|ЗЕЛЬЕ ИСПОЛЬЗОВАНО
 PASS1|MOVE THE STONE|СДВИНЬ КАМЕНЬ
 PASS2|IN MISTWOOD.|В ТУМАННОМ ЛЕСУ.
 WHERE|WHERE TO?|КУДА ИДТИ?
-R_LIGHT|LIGHTHOUSE|МАЯК
+R_LIGHT|BEACON|МАЯК
 R_WOOD|MISTWOOD|ЛЕС
 R_PIER|PIER|ПИРС
 R_MARKET|MARKET|РЫНОК
@@ -217,3 +218,38 @@ VISIT_BTN|OK ENTER    BACK MENU|ОК ВОЙТИ   НАЗАД МЕНЮ
 FISH_BTN|OK FISH     BACK MENU|ОК РЫБАЛКА НАЗАД МЕНЮ
 ROADS_BTN|ARROWS  CHOOSE A ROAD|СТРЕЛКИ  ВЫБОР ПУТИ
 SELECT_ROAD|CHOOSE A ROAD|ВЫБЕРИ НАПРАВЛЕНИЕ
+MOTH|MIST MOTH|ТУМАННЫЙ МОТЫЛЁК
+SCRIBE|INK SCRIBE|ЧЕРНИЛЬНЫЙ ПИСЕЦ
+BELLER|BELL RINGER|ЗВОНАРЬ
+ROOT|ROOTS SURGE UP|КОРНИ РВУТСЯ ИЗ ЗЕМЛИ
+ROOT2|A LOW SWEEP|УДАР СНИЗУ
+INK|THE INK FLOWS BACK|ЧЕРНИЛА ТЕКУТ ВСПЯТЬ
+INK2|A MIRRORED STRIKE|ЗЕРКАЛЬНЫЙ УДАР
+TOLL|THE BELL SWINGS|КОЛОКОЛ КАЧНУЛСЯ
+TOLL2|HIGH AND LOW|ТО СВЕРХУ, ТО СНИЗУ
+DIVE|WINGS FOLD|КРЫЛЬЯ СЛОЖЕНЫ
+DIVE2|A SUDDEN DIVE|РЕЗКИЙ БРОСОК
+JUMP|UP  JUMP|ВВЕРХ  ПРЫЖОК
+JUMPED|LEAPT CLEAR|ПРЫЖОК
+PERFECT|PERFECT DODGE +1 AP|ТОЧНЫЙ УКЛОН  +1 ОД
+VIBRO|VIBRATION|ВИБРАЦИЯ
+SOUNDS|SOUND FX|ЭФФЕКТЫ
+PACE|TIMING|СЛОЖНОСТЬ
+EASY|RELAXED|ЛЁГКАЯ
+STD|NORMAL|ОБЫЧНАЯ
+HARD|EXPERT|ВЫСОКАЯ
+ON|ON|ВКЛ.
+OBJ|OBJECTIVE|ТЕКУЩАЯ ЦЕЛЬ
+FIND1|SEARCH THE LIGHTHOUSE|ОСМОТРИ МАЯК
+FIND2|FIND THE SURVIVORS|НАЙДИ ВЫЖИВШИХ
+FIND3|LOWER THE BRIDGE|ОПУСТИ МОСТ
+FIND4|OPEN THE EAST GATE|ОТКРОЙ ВОРОТА
+CLUE1|ASK ABOUT ALINE|РАССПРОСИ ОБ АЛИНЕ
+CLUE2|ALINE WAS SEEN|АЛИНУ ВИДЕЛИ
+CLUE3|NEAR THE MANOR|У ПОМЕСТЬЯ
+ROUTE|!  DESTINATION|!  ЦЕЛЬ НА КАРТЕ
+CAMP_MEM|LEFT  A MEMORY|ВЛЕВО  ВОСПОМИНАНИЕ
+THOUGHT|UP  REFLECT|ВВЕРХ  РАЗМЫШЛЕНИЯ
+RECOVER|SAVE RESTORED|ПРОГРЕСС ВОССТАНОВЛЕН
+CORRUPT|SAVE IS DAMAGED|ФАЙЛ ПОВРЕЖДЁН
+GOALMARK|!  CURRENT GOAL|!  ТЕКУЩАЯ ЦЕЛЬ

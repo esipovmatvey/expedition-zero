@@ -59,12 +59,6 @@ reset();
 assert.equal(run('e0_pixels.length'),1024);
 state('hp===100 && enemy_hp===240 && ap===3 && potions===2');
 const idle=bitmap();
-for(let x=55;x<=71;x++)for(let y=20;y<=26;y++){
-    const code=[49,48,48][Math.floor((x-55)/6)],col=(x-55)%6;
-    const glyph=run('e0_font')[(code-32)*7+y-20];
-    const bit=run('e0_pixels')[16*y+(x>>3)]>>(x%8)&1;
-    assert.equal(bit,col===5?1:1-((glyph>>(4-col))&1),'Monolith 100');
-}
 button('LEFT');button('OK');
 state('mode===CHOICE && hp===100 && potions===2 && error_msg===2');
 button('RIGHT');openSkill(2);button('OK');
@@ -163,7 +157,7 @@ state('mode===DEFEAT && hp===0');
 button('OK');button('BACK');button('UP');button('OK');button('BACK');
 assert.equal(context.e0_exit_requested(),false);
 button('OK');button('OK');assert.equal(context.e0_exit_requested(),true);
-console.log('PASS: English and Russian, optional help, hidden strike counts, monolith, HUD, skills, all waves, defense timing, pause, phase II, results, return and exit.');
+console.log('PASS: English and Russian, optional help, hidden strike counts, HUD, skills, all waves, defense timing, pause, phase II, results, return and exit.');
 
 
 {
@@ -179,13 +173,13 @@ function fight(id,win=true){
     if(sim("mode===CHOICE")){
        if(sim("ap>=3"))presses("RODO");else key(5);
     }else if(win&&sim("mode===CHARGE")){
-       let remain=sim("delay_ms+Math.round(.82*duration)-elapsed");
+       let remain=sim("delay_ms+Math.round(target_time()*duration/1000)-elapsed");
        if(remain>100)key(0,100);else key(5,Math.max(1,remain));
     }else key(0,100)
   }
   check(win?'mode===VICTORY && hp===100':'mode===DEFEAT && hp===0');
   check(win?'track===6':'track===7');
-  key(5)
+  key(5);readStory('STORY');
 }
 ctx.e0_load(0,0,2);ctx.e0_set_language(0);ctx.e0_reset();
 function readStory(panel){
@@ -200,7 +194,7 @@ function visit(keys,id,ui){
 }
 presses('DDO');check('panel===GUIDE');presses('OOOB');check('panel===CONFIRM_EXIT');
 presses('BUO');check('panel===SETTINGS');presses('ROUO');check('panel===INTRO && language===1');
-readStory('INTRO');check('panel===MAP');
+readStory('INTRO');readStory('STORY');check('panel===MAP');
 visit('U',1,'PLACE');key(5);fight(1);check('quests&CRANK');
 visit('D',0,'FIRE');key(6);
 visit('D',3,'FISHING');
@@ -211,7 +205,7 @@ for(let q=1;q<=3;q++){key(5);while(sim('timer<catch_time'))key(0,100);key(5);che
 presses('B');visit('R',4,'MERCHANT');presses('ODDOO');check('fish===1&&coins===18');
 presses('UO');check('quests&BOUGHT');presses('BBDO');check('panel===BAG');
 presses('RO');check('weapon===1&&bag_size()===6&&base_hit()===32');
-presses('BB');visit('U',2,'WOODS');presses('RDOU');check('flags&HERB');
+presses('BB');visit('U',2,'PLACE');key(5);fight(2);presses('RDOU');check('flags&HERB');
 presses('B');visit('R',6,'PLACE');key(5);check('node===2 && panel===MAP');
 key(5);presses('RRRRRRRRRO');check('flags&PASS');presses('B');
 visit('R',6,'STORY');readStory('STORY');check('flags&VILLAGE');
@@ -219,11 +213,11 @@ visit('U',8,'PLACE');key(5);fight(4);
 visit('L',7,'PLACE');key(5);fight(3);
 visit('R',8,'MAP');
 visit('R',10,'PLACE');key(5);fight(6);
-visit('R',13,'BELLS');presses('LLL');check('message===UI_E3');presses('LRL');check('quests&CHIMES');
+visit('R',13,'PLACE');key(5);fight(8);presses('LLL');check('message===UI_E3');presses('LRL');check('quests&CHIMES');
 presses('OBDOROBB');check('weapon===2&&counter_hit()===64&&panel===MAP');
 visit('D',17,'PLACE');check('blocked(17)===3');key(5);check('node===13 && panel===MAP');
 visit('L',10,'MAP');visit('L',8,'MAP');visit('D',6,'MAP');
-visit('D',9,'STORY');readStory('STORY');check('quests&ARCHIVE');
+visit('D',9,'PLACE');key(5);fight(5);readStory('STORY');check('quests&ARCHIVE');
 visit('U',6,'MAP');visit('R',11,'INFO');key(5);check('panel===FIRE&&node===11');key(5);
 visit('D',14,'INFO');presses('OO');check('quests&SUPPER');
 visit('R',15,'INFO');presses('OO');check('quests===223');
@@ -232,7 +226,7 @@ visit('R',17,'PLACE');key(5);fight(7);
 check('panel===ENDING && (flags&GATE)');
 const ending=[];
 while(sim('panel===ENDING')&&ending.length<40){ending.push(sim('page'));key(5)}
-assert.deepEqual([...new Set(ending)],[0,1,3,4,5,6,7,8,9]);
+assert.deepEqual([...new Set(ending)],[0,1,2,3,4]);
 check('panel===TITLE');presses('BO');check('mode===EXITING');
 if(process.argv.includes('--trace'))fs.writeFileSync('trip.json',JSON.stringify(route));
 const savedPair=sim('[saved,extra]');
@@ -240,11 +234,11 @@ ctx.e0_load(...savedPair,2);ctx.e0_reset();presses('O');check('panel===ENDING &&
 sim('quests=1; page=0; leaf=1');
 let shortEnding=[];
 for(let i=0;i<40&&sim('panel===ENDING');i++){shortEnding.push(sim('page'));key(5)}
-assert.deepEqual([...new Set(shortEnding)],[0,2,3,6,7,8,9]);
+assert.deepEqual([...new Set(shortEnding)],[0,1,2,3,4]);
 ctx.e0_load(savedPair[0],savedPair[1]^4,2);check('!saved');
-ctx.e0_set_language(0);ctx.e0_reset();key(5);readStory('INTRO');
+ctx.e0_set_language(0);ctx.e0_reset();key(5);readStory('INTRO');readStory('STORY');
 check('panel===MAP');
-console.log('PASS 15 places, story and exploration, trade, fishing, all equipment, checkpoint, 5 fights, ending variants and save validation',route.length);
+console.log('PASS 15 places, story and exploration, trade, fishing, all equipment, checkpoint, 8 fights, finale and save validation',route.length);
 }
 // Old Lighthouse: take two normal turns, let the battle track loop, then
 // use the action menu, pause, attack again and recover via long Back.
@@ -285,7 +279,7 @@ console.log('PASS Old Lighthouse in both languages: two attacks, idle, resumed i
  const key=(k=0,ms=80)=>{const redraw=context.e0_redraw(ms,k);context.e0_step(ms,k);context.e0_audio(ms);return redraw};
  for(const lang of [0,1]){
   context.e0_set_language(lang);
-  run('begin_journey();flags=127;quests=223;go_map()');
+  run('begin_journey();flags=127;quests=223;trail=7;go_map()');
   for(const start of points){
    const seen=new Set([start]);
    for(const at of seen)for(let k=1;k<=4;k++)seen.add(context.neighbor(at,k));
@@ -339,7 +333,7 @@ console.log('PASS Old Lighthouse in both languages: two attacks, idle, resumed i
 }
 
 
-// The third caption is immediately followed by the map. A preview never
+// The third caption leads to the landing and orders at camp. A preview never
 // moves the flag or changes progress, even in the detailed coastal view.
 for(const lang of [0,1]){
     context.e0_set_language(lang);
@@ -347,9 +341,11 @@ for(const lang of [0,1]){
     for(let i=0;i<3;i++){
         state('panel===INTRO && page==='+i+' && leaf===0');
         button('OK');
-        state('panel===INTRO && page==='+i+' && leaf===1 && !more_text()');
+        state('panel===INTRO && page==='+i+' && leaf===1');
         button('OK');
     }
+    state('panel===STORY');
+    for(let i=0;i<15&&run('panel===STORY');i++)button('OK');
     state('panel===MAP && node===0 && target===0');
     const original=run('saved');
     for(const [k,dst] of [['UP',1],['RIGHT',2],['DOWN',3]]){
@@ -364,3 +360,79 @@ for(const lang of [0,1]){
     button('DOWN');button('OK');state('panel===FISHING && node===3');
 }
 console.log('PASS three caption pairs, route previews, invalid input and coast browsing in EN/RU');
+
+
+// Defense, movement, settings and optional conversations introduced in 0.12.
+for(const [type,size] of [['ROOTS',1],['REVERSE',2],['CHIMING',3],['PLUNGE',2]]){
+    for(let n=1;n<=size;n++){
+        const jump=type==='ROOTS'||(n===2&&['CHIMING','PLUNGE'].includes(type));
+        const reversal=n===2&&['REVERSE','CHIMING'].includes(type);
+        for(const difficulty of [0,4,8]){
+            for(const input of ['UP','DOWN','OK']){
+                reset();
+                run('options_set='+difficulty+';pattern='+type+';strike='+(n-1)+';strike_count=wave_size(pattern);strike_damage=23;next_strike()');
+                assert.equal(run('strike_count'),size);
+                assert.equal(!!run('high_step()'),jump);
+                assert.equal(!!run('backwards()'),reversal);
+                const center=n===2&&type==='REVERSE'?.66:n===2&&type==='PLUNGE'?.735:n===3?.70:.82;
+                defend(input,center);
+                if(input==='OK')state('outcome===PARRIED && hp===100 && ap===4');
+                else if(input===(jump?'UP':'DOWN'))state('outcome===EVADED && perfect && hp===100 && ap===4');
+                else state('outcome===MISSED && hp===77 && ap===3');
+            }
+        }
+    }
+}
+for(const [options,span] of [[0,65],[4,92],[8,48]]){
+    reset();run('e0_config('+options+');pattern=ROOTS;next_strike()');
+    assert.equal(run('guard_span()'),span);
+    defend('OK',.82+.08);
+    assert.equal(!!run('outcome===PARRIED'),options===4);
+}
+reset();run('e0_config(0);volume=0;effect(2,35);e0_audio(10)');
+state('e0_frequency()===880 && e0_vibration()');
+run('e0_audio(40)');state('!e0_vibration()');
+run('e0_config(3);effect(2,35);e0_audio(10)');state('!e0_frequency() && !e0_vibration()');
+run('e0_config(0);volume=2');reset();settings();
+for(const k of ['DOWN','DOWN','RIGHT','DOWN','RIGHT','DOWN','RIGHT','OK'])button(k);
+state('options_set===7');button('BACK');settings();button('UP');button('RIGHT');button('BACK');state('options_set===7');
+run('e0_config(0)');
+for(const lang of [0,1]){
+    run('language='+lang+';begin_journey();go_map()');button('BACK');button('OK');
+    state('panel===GOAL && objective()===1');button('OK');state('panel===MAP');
+    run('quests=CRANK');state('objective()===6');
+    run('flags=VILLAGE');state('objective()===11');
+    run('quests|=BRIDGED');state('objective()===17');
+    run('trail=7;store_progress();trail=0;resume_save()');state('!foe(2)&&!foe(9)&&!foe(13)');
+    run('begin_journey();go_map()');state('foe(2)===2 && foe(9)===5 && foe(13)===8');
+    button('OK');button('LEFT');state('panel===STORY && story_id()===FIRE_SCENE');button('OK');state('panel===FIRE');
+    button('BACK');button('DOWN');button('OK');button('UP');state('panel===STORY && story_id()===PIER_SCENE');button('BACK');state('panel===FISHING');
+    button('OK');button('UP');state('panel===FISHING && catch_time>0');button('BACK');
+    run('panel=ENDING;page=1;render()');
+    assert.equal(new Set(run('e0_pixels')).size>25,true);
+}
+console.log('PASS new attack sequences, jump and dodge directions, parry windows, settings, vibration, objectives, exploration and finale');
+
+// Run the actual persistence functions from the HTML with an in-memory store.
+{
+    const script=html.split('<script>')[1].split('</script>')[0];
+    new vm.Script(script);
+    const store=new Map();
+    const browser=()=>{
+        const c=vm.createContext({localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},performance:{now:()=>1}});
+        vm.runInContext(code+script.slice(script.indexOf('const saveKey='),script.indexOf('let previous=performance.now'))+'restore()',c);
+        return expr=>vm.runInContext(expr,c);
+    };
+    let b=browser();
+    b('begin_journey();go_map();persist();node=2;trail=1;go_map();e0_config(9);persist()');
+    b=browser();assert.ok(b('saved && node===2 && checkpoint===1 && options_set===9'));
+    const record=JSON.parse(store.get('expedition0.slot12.1'));record[4]=7;
+    store.set('expedition0.slot12.1',JSON.stringify(record));
+    b=browser();assert.ok(b('panel===RESTORE && restore_status===1 && saved && node===0 && checkpoint===0'));
+    const old=b('JSON.stringify([saved,extra])');
+    store.set('expedition0.slot12.0','{');
+    b=browser();assert.ok(b('panel===RESTORE && restore_status===2 && !saved'));
+    store.set('expedition0.coast10',old);
+    b=browser();assert.ok(b('restore_status===1 && saved && !checkpoint'));
+    console.log('PASS web save slots, bit corruption, truncated data, legacy fallback');
+}

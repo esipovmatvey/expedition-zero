@@ -1,4 +1,5 @@
 #include <furi.h>
+#include <furi_hal_vibro.h>
 #include <furi_hal_speaker.h>
 #include <gui/gui.h>
 #include <gui/view_port.h>
@@ -12,45 +13,130 @@
 
 static FuriMessageQueue* keys;
 
-static uint8_t save_bytes[8];
-static int loaded_extra;
-
-static int state_file(int writing, int progress, int value) {
+// Two independent records. Never truncate the active checkpoint.
+static uint8_t save_bytes[24];
+static int generation, live_slot, motor;
+static int transfer(int id, int writing, int length) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* file = storage_file_alloc(storage);
-    int ok = 0;
-    int length = progress ? 8 : 4;
-    const char* path = progress ? SAVE_FILE : PREF_FILE;
+    int count = -1;
+    const char* path = PREF_FILE;
+    if(id==1) path="/ext/apps_data/expedition_zero/slotA12";
+    if(id==2) path="/ext/apps_data/expedition_zero/slotB12";
+    if(id==3) path=SAVE_FILE;
+    if(id==4) path="/ext/apps_data/expedition_zero/controls12";
     if(writing) {
         storage_simply_mkdir(storage, EXT_PATH("apps_data"));
         storage_simply_mkdir(storage, PREF_DIR);
-        if(storage_file_open(file, path, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
-            int items = e0_extra();
-            for(int i=0;i<4;i++) {
-                save_bytes[i] = (value >> (i*8)) & 255;
-                save_bytes[4+i] = (items >> (i*8)) & 255;
-            }
-            ok = storage_file_write(file,save_bytes,length) == (uint32_t)length;
+        if(storage_file_open(file,path,FSAM_WRITE,FSOM_CREATE_ALWAYS)) {
+            count=storage_file_write(file,save_bytes,length);
+            if(!storage_file_sync(file)) count=-1;
         }
-    } else {
-        value = 0;
-        if(storage_file_open(file, path, FSAM_READ, FSOM_OPEN_EXISTING)) {
-            int count = storage_file_read(file,save_bytes,length);
-            if(count == length || (!progress && count == 1)) {
-                ok = 1;
-                loaded_extra = 0;
-                for(int i=0;i<4;i++) {
-                    if(i < count) value |= ((uint32_t)save_bytes[i]) << (8*i);
-                    if(progress) loaded_extra |= ((uint32_t)save_bytes[4+i]) << (8*i);
-                }
-            }
-        }
+    } else if(storage_file_open(file,path,FSAM_READ,FSOM_OPEN_EXISTING)) {
+        count=storage_file_read(file,save_bytes,length);
     }
     storage_file_close(file);
     storage_file_free(file);
     furi_record_close(RECORD_STORAGE);
-    if(writing) return ok;
-    return ok ? value : 0;
+    return count;
+}
+
+static uint32_t getword(int pos) {
+    uint32_t value=0;
+    for(int i=0;i<4;i++) value |= ((uint32_t)save_bytes[pos+i]) << (8*i);
+    return value;
+}
+static void setword(int pos,uint32_t value) {
+    for(int i=0;i<4;i++) save_bytes[pos+i]=(value>>(8*i))&255;
+}
+static uint32_t checksum(void) {
+    uint32_t crc=4294967295U;
+    for(int i=0;i<20;i++) {
+        crc ^= save_bytes[i];
+        for(int j=0;j<8;j++) {
+            if(crc&1) crc=(crc>>1)^3988292384U;
+            else crc=crc>>1;
+        }
+    }
+    return ~crc;
+}
+// Header in little endian order: E, 0, format 1, chapter 1.
+static int valid_record(void) {
+    return getword(0)==0x01013045 && getword(4)>0 && getword(4)<2147483647 &&
+        getword(16)<=7 && getword(20)==checksum();
+}
+static int read_progress(int sound) {
+    int damaged=0;
+    int save=0;
+    int items=0;
+    int trail=0;
+    for(int id=1;id<=2;id++) {
+        int count=transfer(id,0,24);
+        if(count>=0) {
+            if(count==24 && valid_record()) {
+                e0_load(getword(8),getword(12),sound);
+                int seq=getword(4);
+                if(!e0_saved()) damaged=1;
+                else if(!live_slot || (seq>generation && seq-generation<1073741824) ||
+                        (seq<generation && generation-seq>1073741823)) {
+                    generation=seq;
+                    live_slot=id;
+                    save=e0_saved();
+                    items=e0_extra();
+                    trail=getword(16);
+                }
+            } else damaged=1;
+        }
+    }
+    if(!live_slot) {
+        int count=transfer(3,0,8);
+        if(count==8) {
+            save=getword(0);
+            items=getword(4);
+        }
+        if(count>=0 && count!=8) damaged=1;
+    }
+    e0_progress(trail);
+    e0_load(save,items,sound);
+    if((save || items) && !e0_saved()) damaged=1;
+    if(damaged) return e0_saved() ? 1 : 2;
+    return 0;
+}
+static int write_progress(void) {
+    int slot=live_slot==1 ? 2 : 1;
+    int seq=generation==2147483646 ? 1 : generation+1;
+    setword(0,0x01013045);
+    setword(4,seq);
+    setword(8,e0_saved());
+    setword(12,e0_extra());
+    setword(16,e0_trail());
+    setword(20,checksum());
+    if(transfer(slot,1,24)!=24 || transfer(slot,0,24)!=24 || !valid_record()) return 0;
+    if((int)getword(4)!=seq || (int)getword(8)!=e0_saved() ||
+       (int)getword(12)!=e0_extra() || (int)getword(16)!=e0_trail()) return 0;
+    generation=seq;
+    live_slot=slot;
+    return 1;
+}
+static int controls(void) {
+    return 8+e0_language()+2*e0_volume()+16*e0_options();
+}
+static int init_game(void) {
+    int prefs=12;
+    if(transfer(4,0,4)==4 && getword(0)<192 && (getword(0)&8)) prefs=getword(0);
+    else {
+        int count=transfer(0,0,4);
+        if(count==1 || count==4) {
+            if(save_bytes[0]==1) prefs=13;
+            if(save_bytes[0]>=8 && save_bytes[0]<16) prefs=save_bytes[0];
+        }
+    }
+    e0_set_language(prefs&1);
+    e0_config(prefs>>4);
+    int status=read_progress((prefs>>1)&3);
+    e0_reset();
+    if(status) e0_restore_notice(status);
+    return controls();
 }
 
 static int playing, previous_level, acquired, retry;
@@ -155,12 +241,11 @@ int32_t expedition_zero_app(void* args) {
     frames = furi_message_queue_alloc(1,E0_SIZE);
     Gui* gui = furi_record_open(RECORD_GUI);
     ViewPort* viewport = view_port_alloc();
-    int prefs = state_file(0,0,0);
-    int save = state_file(0,1,0);
-    e0_set_language(prefs == 1 || (prefs >= 8 && prefs < 16 && (prefs & 1)));
-    e0_load(save, loaded_extra, prefs >= 8 && prefs < 16 ? ((prefs >> 1) & 3) : 2);
-    prefs = 8 + e0_language() + 2 * e0_volume();
-    e0_reset();
+    int prefs=init_game();
+    int save=e0_saved();
+    int trail=e0_trail();
+    int cooldown=0;
+    int warned=0;
     int previous_items = e0_extra();
     publish_frame();
     view_port_draw_callback_set(viewport, expedition_draw, NULL);
@@ -191,24 +276,37 @@ int32_t expedition_zero_app(void* args) {
             }
         }
         music_step(ms);
-        int next_prefs = 8 + e0_language() + 2 * e0_volume();
-        int next_save = e0_saved();
-        int failed = 0;
-        if(prefs != next_prefs) {
-            prefs = next_prefs;
-            if(!state_file(1,0,prefs)) failed = 1;
+        if(motor!=e0_vibration()) {
+            motor=e0_vibration();
+            furi_hal_vibro_on(motor!=0);
         }
-        if(save != next_save || previous_items != e0_extra()) {
-            previous_items = e0_extra();
-            save = next_save;
-            if(!state_file(1,1,save)) failed = 1;
-        }
-        if(failed) {
-            e0_save_failed();
-            publish_frame();
-            view_port_update(viewport);
+        if(cooldown>0) cooldown-=ms;
+        if(cooldown<=0 || e0_exit_requested()) {
+            int failed=0;
+            if(prefs!=controls()) {
+                setword(0,controls());
+                if(transfer(4,1,4)==4) prefs=controls();
+                else failed=1;
+            }
+            if(e0_saved() && (save!=e0_saved() || previous_items!=e0_extra() || trail!=e0_trail())) {
+                if(write_progress()) {
+                    save=e0_saved();
+                    previous_items=e0_extra();
+                    trail=e0_trail();
+                } else failed=1;
+            }
+            if(failed) {
+                cooldown=2000;
+                if(!warned && !e0_exit_requested()) {
+                    e0_save_failed();
+                    publish_frame();
+                    view_port_update(viewport);
+                }
+            }
+            warned=failed;
         }
     }
+    if(motor) furi_hal_vibro_on(0);
     silence();
     view_port_enabled_set(viewport, false);
     gui_remove_view_port(gui, viewport);
