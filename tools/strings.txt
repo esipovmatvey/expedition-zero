@@ -1,18 +1,18 @@
 ATTACK|ATTACK|АТАКА
 SKILL|SKILL|НАВЫК
-HEAL|HEAL|ПИТЬ
-NORMAL|THE GUARDIAN ADVANCES|СТРАЖ НАСТУПАЕТ
-NORMAL_HINT|WITH A STEADY SWING|И ПЛАВНО БЬЁТ
-QUICK|THE GUARDIAN DASHES|СТРАЖ ДЕЛАЕТ РЫВОК
-QUICK_HINT|AT LIGHTNING SPEED|МОЛНИЕНОСНЫЙ УДАР
-THRUST|THE GUARDIAN LUNGES|СТРАЖ ДЕЛАЕТ ВЫПАДЫ
-THRUST_HINT|IN A STEADY RHYTHM|В РОВНОМ ТЕМПЕ
-CRUSH|THE GUARDIAN WINDS UP|СТРАЖ ЗАМАХИВАЕТСЯ
-CRUSH_HINT|FOR A DELAYED BLOW|И МЕДЛИТ С УДАРОМ
-COMBO|THE GUARDIAN ATTACKS|СТРАЖ АТАКУЕТ
-COMBO_HINT|IN A RAPID FLURRY|БЫСТРОЙ СЕРИЕЙ УДАРОВ
-FURY|THE GUARDIAN RAGES|СТРАЖ В ЯРОСТИ
-FURY_HINT|EACH BLOW IS FASTER|КАЖДЫЙ УДАР БЫСТРЕЕ
+HEAL|POTION|ЗЕЛЬЕ
+NORMAL|THE FOE DRAWS BACK|ВРАГ МЕДЛЕННО
+NORMAL_HINT|FOR A STEADY BLOW|ЗАМАХИВАЕТСЯ
+QUICK|THE FOE LUNGES|ВРАГ МОЛНИЕНОСНО
+QUICK_HINT|AT LIGHTNING SPEED|БРОСАЕТСЯ ВПЕРЁД
+THRUST|THE FOE LUNGES|ВРАГ НАНОСИТ
+THRUST_HINT|AGAIN AND AGAIN|УДАР ЗА УДАРОМ
+CRUSH|THE FOE PAUSES|ВРАГ ЗАМЕР
+CRUSH_HINT|BEFORE A HEAVY BLOW|ПЕРЕД МОЩНЫМ УДАРОМ
+COMBO|THE FOE UNLEASHES|ВРАГ ОБРУШИВАЕТ
+COMBO_HINT|A FLURRY OF BLOWS|НА ТЕБЯ ГРАД УДАРОВ
+FURY|THE FOE IS ENRAGED|ВРАГ В ЯРОСТИ
+FURY_HINT|EACH STRIKE IS FASTER|УДАРЫ ВСЁ БЫСТРЕЕ
 AP|AP|ОД
 SKILLS|SKILLS|НАВЫКИ
 AP_CAP|/6 AP|/6 ОД
@@ -22,23 +22,21 @@ STAND|LAST STAND|ПОСЛЕДНИЙ РУБЕЖ
 LOW_AP|NOT ENOUGH AP|НЕ ХВАТАЕТ ОД
 CLEAVE_DESC|45 DAMAGE|45 УРОНА
 FLURRY_DESC|3 HITS X 20 DAMAGE|3 УДАРА ПО 20 УРОНА
-BONUS|120 DMG  BONUS ACTIVE|120 УРОНА С БОНУСОМ
-STAND_DESC|90 DMG  +30 IF HP<30|90 УР. +30 ПРИ ОЗ<30
+BONUS|120 DAMAGE WITH BONUS|С БОНУСОМ 120 УРОНА
+STAND_DESC|90 / 120 IF HP < 30|90 / 120 ПРИ ОЗ < 30
 HELP|HOW TO PLAY|КАК ИГРАТЬ
-MOVE|< > SELECT   OK USE|< > ВЫБОР  ОК ПРИНЯТЬ
-HIT_DESC|ATTACK  24 DMG  +1 AP|АТАКА 24 УРОНА  +1 ОД
+MOVE|< > CHOOSE   OK USE|< > ВЫБОР  ОК ПРИНЯТЬ
+HIT_DESC|ATTACK  +1 AP|АТАКА ДАЁТ 1 ОД
 PRICE|SKILLS COST 2-5 AP|НАВЫКИ СТОЯТ 2-5 ОД
-POTION_DESC|HEAL  +40 HP  X|ЗЕЛЬЕ +40 ОЗ  Х
+POTION_DESC|POTION +40 HP  X|ЗЕЛЬЕ +40 ОЗ  Х
 NEXT|< BACK     DEFENSE >|< НАЗАД     ЗАЩИТА >
 DEFENSE|DEFENSE|ЗАЩИТА
-PARRY|OK    PARRY|ОК    ПАРИРОВКА
-DODGE|DOWN  DODGE|ВНИЗ  УКЛОН
-COUNTER_DESC|PARRY ALL TO COUNTER|ОТБЕЙ ВСЁ ДЛЯ ОТВЕТА
-PREVIOUS|< MOVES      OK BACK|< ПРИЁМЫ     ОК НАЗАД
+PARRY|OK    PARRY|ОК    ПАРИРОВАНИЕ
+DODGE|DOWN  DODGE|ВНИЗ  УКЛОНЕНИЕ
+COUNTER_DESC|PARRY EVERY STRIKE|ОТРАЗИ ВСЕ АТАКИ
 TITLE|EXPEDITION 0|ЭКСПЕДИЦИЯ 0
 RESUME|RESUME|ПРОДОЛЖИТЬ
 SETTINGS|SETTINGS|НАСТРОЙКИ
-RESTART|RESTART|НАЧАТЬ ЗАНОВО
 QUIT|QUIT|ВЫЙТИ
 LANGUAGE|LANGUAGE|ЯЗЫК
 EN|ENGLISH|ENGLISH
@@ -50,30 +48,172 @@ TURNS|TURNS|ХОДЫ
 PARRIES|PARRIES|ПАРИРОВАНИЯ
 DODGES|DODGES|УКЛОНЕНИЯ
 COUNTERS|COUNTERS|КОНТРАТАКИ
-REPLAY|OK  PLAY AGAIN|ОК  ИГРАТЬ ЕЩЁ
+REPLAY|GOODBYE|ДО ВСТРЕЧИ
 PAUSED|PAUSED|ПАУЗА
-RESET_Q|RESTART THE FIGHT?|НАЧАТЬ БОЙ ЗАНОВО?
 EXIT_Q|QUIT THE GAME?|ВЫЙТИ ИЗ ИГРЫ?
-CANCEL|BACK TO CANCEL|НАЗАД ДЛЯ ОТМЕНЫ
+CANCEL|BACK  CANCEL|НАЗАД  ОТМЕНА
 CONFIRM|OK  CONFIRM|ОК  ПОДТВЕРДИТЬ
 CLOSED|GAME CLOSED|ИГРА ЗАКРЫТА
-FULL|HP ALREADY FULL|ЗДОРОВЬЕ ПОЛНОЕ
+FULL|HEALTH IS FULL|ПОЛНЫЙ ЗАПАС ОЗ
 EMPTY|NO POTIONS LEFT|ЗЕЛЬЯ ЗАКОНЧИЛИСЬ
 PHASE|PHASE II  NEW ATTACKS|ФАЗА II  НОВЫЕ АТАКИ
 HIT_GAIN|ATTACK  -24    +1 AP|АТАКА  -24    +1 ОД
 HIT|ATTACK  -24|АТАКА  -24
 CUT|CLEAVE  -45|РАССЕЧЕНИЕ  -45
-FLURRY_A|FLURRY  20 TOTAL|ГРАД УДАРОВ  ИТОГ 20
-FLURRY_B|FLURRY  40 TOTAL|ГРАД УДАРОВ  ИТОГ 40
-FLURRY_C|FLURRY  60 TOTAL|ГРАД УДАРОВ  ИТОГ 60
+FLURRY_A|FLURRY  -20|ГРАД УДАРОВ  -20
+FLURRY_B|FLURRY  -40|ГРАД УДАРОВ  -40
+FLURRY_C|FLURRY  -60|ГРАД УДАРОВ  -60
 STAND_120|LAST STAND  -120|ПОСЛЕДНИЙ РУБЕЖ -120
 STAND_90|LAST STAND  -90|ПОСЛЕДНИЙ РУБЕЖ -90
 COUNTER|COUNTER  -42|КОНТРАТАКА  -42
-HEAL_GAIN|HEAL  +|ЗЕЛЬЕ +
+HEAL_GAIN|POTION +|ЗЕЛЬЕ +
 HP|HP|ОЗ
 PARRY_GAIN|PARRIED  +1 AP|ПАРИРОВАНИЕ  +1 ОД
-PARRIED|PARRIED|ПАРИРОВАНИЕ
+PARRIED|PARRIED|УДАР ОТРАЖЁН
 DODGED|DODGED|УКЛОНЕНИЕ
-MISSED|MISSED|ПРОМАХ
+MISSED|HIT TAKEN|ПОЛУЧЕН УРОН
 LATE|TOO LATE|ПОЗДНО
 EARLY|TOO EARLY|РАНО
+NEW|NEW GAME|НОВАЯ ИГРА
+CONTINUE|CONTINUE|ПРОДОЛЖИТЬ
+REPLACE|OVERWRITE SAVE?|НАЧАТЬ ЗАНОВО?
+MUSIC|MUSIC|МУЗЫКА
+OFF|OFF|ВЫКЛ.
+LOW|LOW|ТИХО
+MID|MEDIUM|УМЕРЕННО
+HIGH|HIGH|ГРОМКО
+WORLD|WORLD MAP|КАРТА
+CAMP|CAMP|ЛАГЕРЬ
+LIGHT|OLD LIGHTHOUSE|СТАРЫЙ МАЯК
+WOOD|MISTWOOD|ТУМАННЫЙ ЛЕС
+RUIN|RUINS|РУИНЫ
+CAVE|CAVERN|ПЕЩЕРА
+TOWN|VILLAGE|ПОСЁЛОК
+ALTAR|SHRINE|СВЯТИЛИЩЕ
+GATE|GATEKEEPER|ПРИВРАТНИК
+CHAPTER|THOSE WHO REMAIN|ТЕ, КТО ОСТАЛСЯ
+MAP1|FLAG  YOUR LOCATION|ФЛАГ  ВЫ ЗДЕСЬ
+MAP2|ARROWS  SELECT A ROAD|СТРЕЛКИ  ВЫБОР ПУТИ
+MAP3|OK  TRAVEL OR ENTER|ОК  ИДТИ ИЛИ ВОЙТИ
+MAP4|BACK  CANCEL OR MENU|НАЗАД  ОТМЕНА / МЕНЮ
+MAP5|OK  COMBAT|ОК  БОЙ
+BATTLE_START|OK  FIGHT|ОК  В БОЙ
+SHARD|SHARDWALKER|ОСКОЛОЧНИК
+HUSK|STONE HUSK|ПАНЦИРНИК
+CRAWLER|RIFT CRAWLER|ПОЛЗУН РАЗЛОМА
+ELITE|HOLLOW WARDEN|ПУСТОЙ СТРАЖ
+ELITE_BONUS|REWARD  +1 POTION|НАГРАДА  +1 ЗЕЛЬЕ
+END|CHAPTER I COMPLETE|ГЛАВА I ПРОЙДЕНА
+TRAVEL|OK  ONWARD|ОК  ДАЛЬШЕ
+OK_MAP|OK  MAP|ОК  НА КАРТУ
+OK_RETURN|OK  RETURN TO CAMP|ОК  В ЛАГЕРЬ
+CLEARED|AREA CLEAR|ПУТЬ СВОБОДЕН
+PICK|OK  GATHER HERB|ОК  ВЗЯТЬ ТРАВУ
+FOUND|POTION +1|ЗЕЛЬЕ +1
+STONE|OK  MOVE STONE|ОК  СДВИНУТЬ КАМЕНЬ
+PASSAGE|PASSAGE OPEN|ПРОХОД ОТКРЫТ
+GO_ALTAR|OK  TO THE VILLAGE|ОК  В ПОСЁЛОК
+MAIN|MAIN MENU|ГЛАВНОЕ МЕНЮ
+LEAVE|RETURN TO TITLE?|В ГЛАВНОЕ МЕНЮ?
+GO_BACK|BACK  RETURN|НАЗАД  ВЕРНУТЬСЯ
+RETREAT|RETREAT|ОТСТУПИТЬ
+RETREAT_Q|RETURN TO CAMP?|ВЕРНУТЬСЯ В ЛАГЕРЬ?
+SAVE_WARN|SD CARD WRITE ERROR|ОШИБКА ЗАПИСИ НА SD
+PIER|FISHING PIER|РЫБАЦКИЙ ПИРС
+MARKET|QUAY MARKET|РЫНОК У ПРИЧАЛА
+ARCHIVE|CITY ARCHIVE|АРХИВ ГОРОДА
+BRIDGE|DRAWBRIDGE|РАЗВОДНОЙ МОСТ
+BELLS|BELL TOWER|ЗВОННИЦА
+CLINIC|INFIRMARY|ЛАЗАРЕТ
+JETTY|BOATYARD|ВЕРФЬ
+BAG|INVENTORY|ИНВЕНТАРЬ
+W0|TIDE|ПРИЛИВ
+W1|GULL|ЧАЙКА
+W2|ECHO|ЭХО
+STATS0|DMG 24   COUNTER 42|УРОН 24  КОНТРУДАР 42
+STATS1|DMG 32   COUNTER 32|УРОН 32  КОНТРУДАР 32
+STATS2|DMG 20   COUNTER 64|УРОН 20  КОНТРУДАР 64
+CASH|COINS|МОНЕТЫ
+FISH|FISH|РЫБА
+LENS|WINCH CRANK|РУКОЯТЬ ЛЕБЁДКИ
+KEY|BRIDGE KEY|КЛЮЧ ОТ МОСТА
+BUY|OK  TRADE   BACK EXIT|ОК  КУПИТЬ / ПРОДАТЬ
+POTION|POTION|ЗЕЛЬЕ
+SELL|SELL FISH|ПРОДАТЬ РЫБУ
+SOLD|ALREADY OWNED|УЖЕ КУПЛЕНО
+POOR|NOT ENOUGH COINS|МАЛО МОНЕТ
+NOFISH|CATCH A FISH FIRST|ПОЙМАЙ РЫБУ НА ПИРСЕ
+LIMIT|NO MORE ROOM|НЕТ МЕСТА
+BOUGHT|GULL ACQUIRED|ЧАЙКА В ИНВЕНТАРЕ
+GAIN|+4 COINS|+4 МОНЕТЫ
+PORT|QUAY MARKET|РЫНОК У ПРИЧАЛА
+PORT2|OK  VISIT MERCHANT|ОК  К ТОРГОВЦУ
+CAST|OK  CAST LINE|ОК  ЗАБРОСИТЬ ЛЕСКУ
+WAIT|WAIT FOR A BITE...|ЖДИ ПОКЛЁВКИ...
+REEL|OK  REEL IN!|ОК  ПОДСЕКАЙ!
+MISS|THE FISH GOT AWAY|РЫБА СОРВАЛАСЬ
+CAUGHT|FISH CAUGHT  +1|УЛОВ  +1 РЫБА
+CAMP_OK|OK  REST|ОК  ОТДОХНУТЬ
+RESTED|RESTED AT CAMP|ОТДЫХ У КОСТРА
+LENS_GET|WINCH CRANK FOUND|НАЙДЕНА РУКОЯТЬ
+GET_LENS|FIND THE CRANK AT|НАЙДИ РУКОЯТЬ
+GET_LENS2|THE OLD LIGHTHOUSE.|НА СТАРОМ МАЯКЕ.
+B1|THE WINCH IS READY.|ЛЕБЁДКА ГОТОВА.
+B2|LOWER THE BRIDGE?|ОПУСТИТЬ МОСТ?
+B3|OK  LOWER BRIDGE|ОК  ОПУСТИТЬ МОСТ
+B4|FIND THE BRIDGE|НАЙДИ СМОТРИТЕЛЯ
+B5|KEEPER IN THE VILLAGE|МОСТА В ПОСЁЛКЕ
+E1|PLAY THE OLD TUNE|СЫГРАЙ СТАРЫЙ НАПЕВ
+E2|< LOW      HIGH >|< НИЗКАЯ   ВЫСОКАЯ >
+E3|TRY A DIFFERENT TUNE|ПОПРОБУЙ ЕЩЁ РАЗ
+E4|ECHO ACQUIRED|ЭХО В ИНВЕНТАРЕ
+H1|THE WOUNDED ARE|РАНЕНЫМ НУЖНА ЕДА.
+H2|HUNGRY. GIVE A FISH?|ОТДАТЬ РЫБУ?
+H3|OK  GIVE FISH  +40 HP|ОК  ОТДАТЬ  +40 ОЗ
+H4|FISH SOUP FOR|УХА ДЛЯ РАНЕНЫХ
+H5|THE WOUNDED IS READY.|УЖЕ ГОТОВА.
+J1|A BOAT NEEDS A SAIL.|ЛОДКЕ НУЖЕН ПАРУС.
+J2|PAY THE SAILMAKER?|ЗАПЛАТИТЬ МАСТЕРУ?
+J3|OK  PAY 6 COINS|ОК  ОТДАТЬ 6 МОНЕТ
+J4|ANOTHER BOAT|ЕЩЁ ОДНА ЛОДКА
+J5|IS READY TO SAIL.|ГОТОВА К ОТПЛЫТИЮ.
+REPEAT9|OK  START OVER|ОК  НАЧАТЬ ЗАНОВО
+FOELOOT|VICTORY  +5 COINS|ПОБЕДА  +5 МОНЕТ
+HIT1|ATTACK  -32|АТАКА  -32
+HIT2|ATTACK  -20|АТАКА  -20
+HIT_GAIN1|ATTACK  -32    +1 AP|АТАКА  -32    +1 ОД
+HIT_GAIN2|ATTACK  -20    +1 AP|АТАКА  -20    +1 ОД
+COUNTER1|COUNTER  -32|КОНТРАТАКА  -32
+COUNTER2|COUNTER  -64|КОНТРАТАКА  -64
+NEXT9|OK >|ОК >
+RETURN9|REST BRINGS FOES BACK|ВРАГИ ВОЗРОДЯТСЯ
+COUNTER2LINE|TO COUNTERATTACK|ДЛЯ ПАРИРОВАНИЯ
+LEAVEPIER|BACK  EXIT|НАЗАД  ВЫХОД
+B6|LOWER THE BRIDGE|ОПУСТИ МОСТ
+B7|TO REACH THE GATE.|НА ПУТИ К ВОРОТАМ.
+WORN|EQUIPPED|В РУКАХ
+WEAR|OK  EQUIP|ОК  В РУКИ
+USE_POT|OK  USE  +40 HP|ОК  ПРИМЕНИТЬ  +40 ОЗ
+COIN_HINT|SPEND AT THE MARKET|ДЛЯ ПОКУПОК НА РЫНКЕ
+FISH_HINT|MARKET OR INFIRMARY|РЫНОК ИЛИ ЛАЗАРЕТ
+BRIDGE_HINT|FOR THE DRAWBRIDGE|ДЛЯ РАЗВОДНОГО МОСТА
+USED|HEALTH RESTORED|ЗЕЛЬЕ ИСПОЛЬЗОВАНО
+PASS1|MOVE THE STONE|СДВИНЬ КАМЕНЬ
+PASS2|IN MISTWOOD.|В ТУМАННОМ ЛЕСУ.
+WHERE|WHERE TO?|КУДА ИДТИ?
+R_LIGHT|LIGHTHOUSE|МАЯК
+R_WOOD|MISTWOOD|ЛЕС
+R_PIER|PIER|ПИРС
+R_MARKET|MARKET|РЫНОК
+R_ARCHIVE|ARCHIVE|АРХИВ
+R_BRIDGE|BRIDGE|МОСТ
+R_GATE|GATE|ВОРОТА
+ROAM|COAST MAP|КАРТА ПОБЕРЕЖЬЯ
+TRIP|OK GO     BACK CANCEL|ОК ИДТИ  НАЗАД ОТМЕНА
+WHY|LOCKED   OK FOR INFO|ЗАКРЫТО  ОК ПОДРОБНЕЕ
+NO_PATH|NO ROAD THAT WAY|ТАМ НЕТ ДОРОГИ
+CAMP_BTN|OK CAMP     BACK MENU|ОК КОСТЁР  НАЗАД МЕНЮ
+VISIT_BTN|OK ENTER    BACK MENU|ОК ВОЙТИ   НАЗАД МЕНЮ
+FISH_BTN|OK FISH     BACK MENU|ОК РЫБАЛКА НАЗАД МЕНЮ
+ROADS_BTN|ARROWS  CHOOSE A ROAD|СТРЕЛКИ  ВЫБОР ПУТИ
+SELECT_ROAD|CHOOSE A ROAD|ВЫБЕРИ НАПРАВЛЕНИЕ

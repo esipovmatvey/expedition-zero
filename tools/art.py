@@ -182,16 +182,20 @@ glyphs = {
 '<':[2,4,8,16,8,4,2],       '>':[8,4,2,1,2,4,8]
 }
 
+glyphs['"']=[10,10,10,0,0,0,0]
+glyphs["'"]=[4,4,8,0,0,0,0]
+glyphs['È']=[8,4,31,16,30,16,31]
 def glyph_id(c):
+    if c == 'È': return 129
     if c == 'Ё': return 128
     return ord(c)-ord('А')+96 if 'А' <= c <= 'Я' else ord(c)
 
 def atlas():
     result = {}
-    font = [0]*(97*7)
+    font = [0]*(98*7)
     for ch, rows in glyphs.items():
         i = glyph_id(ch) - 32
-        assert len(rows)==7 and 0 <= i < 97
+        assert len(rows)==7 and 0 <= i < 98
         font[i*7:i*7+7] = rows
     result['e0_font'] = font
     for name in ['hero','scarf0','scarf1','boss','heart','skull','blade','burst','bottle']:

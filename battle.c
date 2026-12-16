@@ -126,6 +126,11 @@ static void pixel(int x, int y, int ink) {
 }
 
 static void box(int x, int y, int w, int h, int ink) {
+    if(x == 0 && w == 128 && y >= 0 && y+h <= 64) {
+        int fill = ink ? 255 : 0;
+        for(int k=16*y;k<16*(y+h);k++) e0_pixels[k]=fill;
+        return;
+    }
     for(int j = 0; j < h; j++) {
         for(int i = 0; i < w; i++) pixel(x + i, y + j, ink);
     }
@@ -160,7 +165,7 @@ static void sprite(const uint8_t* data, int x, int y, int ink) {
 
 // One 5 x 7 glyph per English or Russian character, plus a column of spacing.
 static void letter(int x, int y, int code, int ink) {
-    if(code < 32 || code > 128) return;
+    if(code < 32 || code > 129) return;
     for(int row = 0; row < 7; row++) {
         int bits = e0_font[(code - 32) * 7 + row];
         for(int i = 0; i < 5; i++) {
@@ -203,6 +208,523 @@ static void number(int x, int y, int value, int ink) {
     letter(x, y, 48 + value % 10, ink);
 }
 
+// Chapter progress. Bits 0 and 1 belong to the two forest discoveries.
+#define TITLE 8
+#define INTRO 9
+#define MAP 10
+#define WOODS 11
+#define PLACE 12
+#define STORY 13
+#define ENDING 14
+#define NEW_CONFIRM 15
+#define GUIDE 16
+#define SAVE_WARN 17
+#define HERB 1
+#define PASS 2
+#define LIGHT 4
+#define RUIN 8
+#define CAVERN 16
+#define VILLAGE 32
+#define SHRINE 64
+#define GATE 128
+
+static int saved = 0, volume = 0, node, target, flags = 0, forest_x, forest_y;
+static int page, timer, return_to, paused_at, setting, loudness;
+static int rival, max_health, entry_hp, entry_pots, reward;
+static int track, note, clock_ms, pitch_hz, strength;
+static int save_return;
+#define FIRE 18
+#define FISHING 19
+#define SHOP 20
+#define BAG 21
+#define INFO 22
+#define BELLS 23
+#define MERCHANT 24
+#define COAST_VIEW 25
+static int inspect_node;
+#define CRANK 1
+#define ARCHIVE 2
+#define BRIDGED 4
+#define SUPPER 8
+#define EXTRA_BOAT 16
+#define BOUGHT 64
+#define CHIMES 128
+static int coins, fish, weapon, quests, extra, slot_id, message;
+static int catch_time, caught, pulses, tune, leaf;
+
+static int word_at(const uint8_t* table, int id) {
+    return table[2*id] + 256*table[2*id+1];
+}
+
+static int loc(int n) { return word_at(node_names,n); }
+
+static int foe(int n) {
+    if(n == 1) return 1;
+    if(n == 7) return 3;
+    if(n == 8) return 4;
+    if(n == 10) return 6;
+    if(n == 17) return 7;
+    return 0;
+}
+
+static int bit_for(int n) {
+    if(n == 1) return LIGHT;
+    if(n == 6) return VILLAGE;
+    if(n == 7) return RUIN;
+    if(n == 8) return CAVERN;
+    if(n == 10) return SHRINE;
+    if(n == 17) return GATE;
+    return 0;
+}
+
+static int base_hit(void) { return weapon == 1 ? 32 : (weapon == 2 ? 20 : 24); }
+static int counter_hit(void) { return weapon == 1 ? 32 : (weapon == 2 ? 64 : 42); }
+static int gear(int i) { return i == 0 ? UI_W0 : (i == 1 ? UI_W1 : UI_W2); }
+static int owns(int i) { return i == 0 || (quests & (i == 1 ? BOUGHT : CHIMES)); }
+
+static int pack_save(void) {
+    int v = flags | (node << 8) | (hp << 13) | (potions << 20);
+    return v | ((1 + v % 241) << 23);
+}
+
+static int pack_extra(void) {
+    int v = coins | (fish << 7) | (weapon << 11) | (quests << 13);
+    return v | ((1 + (v % 971 + saved % 947) % 991) << 21);
+}
+
+static void store_progress(void) {
+    saved = pack_save();
+    extra = pack_extra();
+}
+
+int e0_saved(void) { return saved; }
+int e0_extra(void) { return extra; }
+int e0_volume(void) { return volume; }
+
+void e0_load(int value, int items, int sound) {
+    volume = sound >= 0 && sound <= 3 ? sound : 2;
+    saved = 0;
+    extra = 0;
+    if(value <= 0 || items <= 0) return;
+    flags = value & 255;
+    node = (value >> 8) & 31;
+    hp = (value >> 13) & 127;
+    potions = (value >> 20) & 7;
+    coins = items & 127;
+    fish = (items >> 7) & 15;
+    weapon = (items >> 11) & 3;
+    quests = (items >> 13) & 255;
+    if(hp > 0 && hp <= 100 && node < 18 && layout_x[node] && potions <= 6 && coins <= 99 &&
+       fish < 10 && weapon < 3 && owns(weapon) && pack_save() == value) {
+        saved = value;
+        if(pack_extra() == items) extra = items;
+        else saved = 0;
+    }
+}
+
+static void go_map(void) {
+    panel = MAP;
+    target = node;
+    timer = 0;
+    message = 0;
+    store_progress();
+}
+static void main_menu(void) {
+    panel = TITLE;
+    menu = saved ? 0 : 1;
+    mode = CHOICE;
+    reward = 0;
+    timer = 0;
+}
+static void begin_journey(void) {
+    hp = 100;
+    potions = 2;
+    flags = 0;
+    node = 0;
+    target = 0;
+    coins = 5;
+    fish = 0;
+    weapon = 0;
+    quests = 0;
+    panel = INTRO;
+    leaf = 0;
+    page = 0;
+    timer = 0;
+    store_progress();
+}
+static void rest(int checkpoint) {
+    flags &= ~(LIGHT | RUIN | CAVERN);
+    hp = 100;
+    potions = greater(potions,2 + ((flags & SHRINE) ? 1 : 0));
+    node = checkpoint;
+    reward = UI_RESTED;
+    go_map();
+}
+static void resume_save(void) {
+    e0_load(saved,extra,volume);
+    reward = 0;
+    if(flags & GATE) {
+        panel = ENDING;
+        leaf = 1;
+        page = 0;
+        timer = 0;
+    } else go_map();
+}
+
+
+static int story_id(void) {
+    if(panel == INTRO) return page;
+    if(panel == STORY) return (node == 9 ? 5 : 3)+page;
+    return page+7;
+}
+static int book_pos(void) {
+    int pos = word_at(chapters,2*story_id()+language);
+    if(leaf == 2) {
+        for(int i=0;i<6;i++) {
+            while(journal[pos]) pos++;
+            pos++;
+        }
+    }
+    return pos;
+}
+static int more_text(void) {
+    int pos = book_pos();
+    for(int i=0;i<6;i++) {
+        if(journal[pos] == 255) return 0;
+        while(journal[pos]) pos++;
+        pos++;
+    }
+    return journal[pos] != 255;
+}
+static void story_step(int key) {
+    if(key == E0_BACK) {
+        if(panel == ENDING) main_menu();
+        else go_map();
+        return;
+    }
+    if(key == E0_LEFT && leaf > 0) {
+        if(panel == INTRO && page < 3) leaf = 0;
+        else if(leaf == 2) leaf = 1;
+        return;
+    }
+    if(key != E0_OK && key != E0_RIGHT) return;
+    if(panel == ENDING && page == 9) { main_menu(); return; }
+    if(!leaf || more_text()) { leaf++; return; }
+    timer = 0;
+    page++;
+    leaf = 1;
+    if(panel == INTRO) {
+        if(page < 3) leaf = 0;
+        else { page = 0; leaf = 0; go_map(); }
+    } else if(panel == STORY) {
+        if(page == 2) go_map();
+    } else {
+        if(page == 1 && !(quests & ARCHIVE)) page++;
+        if(page == 2 && (quests & ARCHIVE)) page++;
+        if(page == 4 && !(quests & SUPPER)) page++;
+        if(page == 5 && !(quests & EXTRA_BOAT)) page++;
+    }
+}
+
+static int enemy_name(int n) {
+    if(n == 1) return UI_SHARD;
+    if(n == 3) return UI_HUSK;
+    if(n == 4) return UI_CRAWLER;
+    if(n == 6) return UI_ELITE;
+    return UI_GATE;
+}
+
+static int enemy_size(int n) {
+    if(n == 1) return 112;
+    if(n == 3) return 175;
+    if(n == 4) return 145;
+    if(n == 6) return 260;
+    return 390;
+}
+
+static void step_title(int key) {
+    int min_row = saved ? 0 : 1;
+    int rows = 5 - min_row;
+    if(key == E0_UP || key == E0_LEFT) menu = min_row + (menu - min_row + rows - 1) % rows;
+    if(key == E0_DOWN || key == E0_RIGHT) menu = min_row + (menu - min_row + 1) % rows;
+    if(key == E0_BACK) { return_to = TITLE; panel = CONFIRM_EXIT; }
+    if(key != E0_OK) return;
+    return_to = TITLE;
+    if(menu == 0) resume_save();
+    else if(menu == 1) {
+        if(saved) panel = NEW_CONFIRM;
+        else begin_journey();
+    } else if(menu == 2) {
+        panel = SETTINGS;
+        choice = language;
+        setting = 0;
+        loudness = volume;
+    } else if(menu == 3) panel = GUIDE;
+    else panel = CONFIRM_EXIT;
+}
+
+// Four compass directions per point. Missing paths lead back to the same point.
+static int neighbor(int n, int key) {
+    if(key < E0_LEFT || key > E0_DOWN) return n;
+    return links[4*n+key-1];
+}
+
+static int blocked(int n) {
+    if(n == 17 && !(quests & BRIDGED)) return 3;
+    if((n == 6 && node == 2) || (n == 2 && node == 6)) {
+        if(!(flags & PASS)) return 4;
+    }
+    if(n != 11) return 0;
+    if(!(quests & CRANK)) return 1;
+    if(!(flags & VILLAGE)) return 2;
+    return 0;
+}
+static void arrive(void) {
+    timer = 0;
+    page = 0;
+    message = 0;
+    reward = 0;
+    if(blocked(target)) { panel = PLACE; return; }
+    if(foe(target)) {
+        if(flags & bit_for(target)) {
+            node = target;
+            go_map();
+            reward = UI_CLEARED;
+        } else panel = PLACE;
+        return;
+    }
+    node = target;
+    if(node == 0 || (node == 11 && (quests & BRIDGED))) panel = FIRE;
+    else if(node == 2) {
+        forest_x = 1;
+        forest_y = 2;
+        panel = WOODS;
+    } else if(node == 3) {
+        panel = FISHING;
+        catch_time = 0;
+        caught = 0;
+        return;
+    } else if(node == 4) panel = MERCHANT;
+    else if(node == 6 || node == 9) {
+        if(target == 6 && (flags & VILLAGE)) {
+            go_map();
+            return;
+        }
+        if(node == 6) flags |= VILLAGE;
+        else quests |= ARCHIVE;
+        leaf = 1;
+        panel = STORY;
+    } else if(node == 13) {
+        panel = BELLS;
+        pulses = 0;
+        tune = 0;
+    } else {
+        panel = INFO;
+
+    }
+    store_progress();
+}
+static void notice(int label) {
+    timer = 0;
+    message = label;
+}
+static void trade(void) {
+    if(slot_id == 0) {
+        if(coins < 5) { notice(UI_POOR); return; }
+        if(potions >= 6) { notice(UI_LIMIT); return; }
+        potions++;
+        coins -= 5;
+        notice(UI_FOUND);
+    } else if(slot_id == 1) {
+        if(quests & BOUGHT) { notice(UI_SOLD); return; }
+        if(coins < 12) { notice(UI_POOR); return; }
+        quests |= BOUGHT;
+        coins -= 12;
+        notice(UI_BOUGHT);
+    } else {
+        if(!fish) { notice(UI_NOFISH); return; }
+        if(coins > 95) { notice(UI_LIMIT); return; }
+        fish--;
+        coins += 4;
+        notice(UI_GAIN);
+    }
+    store_progress();
+}
+static void local_action(void) {
+    if(node == 11) {
+        quests |= BRIDGED;
+        panel = FIRE;
+        timer = 0;
+        store_progress();
+        return;
+    }
+    if(node == 14 && !(quests & SUPPER)) {
+        if(!fish) { notice(UI_NOFISH); return; }
+        fish--;
+        hp = lesser(100,hp+40);
+        quests |= SUPPER;
+    } else if(node == 15 && !(quests & EXTRA_BOAT)) {
+        if(coins < 6) { notice(UI_POOR); return; }
+        coins -= 6;
+        quests |= EXTRA_BOAT;
+    } else { go_map(); return; }
+    message = 0;
+    store_progress();
+}
+static void fishing_step(int key) {
+    if(key == E0_BACK || key == E0_LEFT) {
+        catch_time = 0;
+        go_map();
+        return;
+    }
+    if(!catch_time) {
+        if(key != E0_OK) return;
+        if(fish >= 9) { notice(UI_LIMIT); return; }
+        catch_time = 1000+(timer+347*caught+109*fish)%1900;
+        timer = 0;
+        message = 0;
+        caught = (caught+1)%200;
+        return;
+    }
+    if(timer > catch_time+850) {
+        catch_time = 0;
+        notice(UI_MISS);
+        return;
+    }
+    if(key != E0_OK) return;
+    if(timer >= catch_time) {
+        fish++;
+        notice(UI_CAUGHT);
+        store_progress();
+    } else notice(UI_MISS);
+    catch_time = 0;
+}
+static void bells_step(int key) {
+    if(quests & CHIMES) { if(key == E0_OK) go_map(); return; }
+    if(key == E0_OK) { pulses = 0; tune = 0; message = 0; return; }
+    if(key != E0_LEFT && key != E0_RIGHT) return;
+    if(pulses == 3) { pulses = 0; tune = 0; }
+    message = 0;
+    tune = 2*tune + (key == E0_RIGHT);
+    pulses++;
+    timer = 0;
+    if(pulses == 3) {
+        if(tune == 2) {
+            quests |= CHIMES;
+            store_progress();
+        } else notice(UI_E3);
+    }
+}
+static int present(int id) {
+    if(id < 3) return owns(id);
+    if(id == 3) return potions > 0;
+    if(id == 4) return coins > 0;
+    if(id == 5) return fish > 0;
+    if(quests & BRIDGED) return 0;
+    if(id == 6) return flags & VILLAGE;
+    return quests & CRANK;
+}
+static int bag_size(void) {
+    int count = 0;
+    for(int id=0;id<8;id++) if(present(id)) count++;
+    return count;
+}
+static int bag_item(int index) {
+    for(int id=0;id<8;id++) {
+        if(present(id)) {
+            if(index == 0) return id;
+            index--;
+        }
+    }
+    return 0;
+}
+static void open_bag(void) {
+    slot_id = 0;
+    for(int id=0;id<weapon;id++) if(present(id)) slot_id++;
+    message = 0;
+    panel = BAG;
+}
+static void bag_key(int key) {
+    int count=bag_size();
+    message=0;
+    if(key==E0_LEFT && slot_id>0) slot_id--;
+    if(key==E0_RIGHT && slot_id+1<count) slot_id++;
+    if(key==E0_UP && slot_id>=4) slot_id-=4;
+    if(key==E0_DOWN && slot_id<4 && count>4) slot_id=lesser(count-1,slot_id+4);
+    if(key!=E0_OK) return;
+    int id=bag_item(slot_id);
+    if(id<3) weapon=id;
+    else if(id==3 && potions>0) {
+        if(hp==100) { notice(UI_FULL); return; }
+        hp=lesser(100,hp+40);
+        potions--;
+        slot_id=lesser(slot_id,bag_size()-1);
+        notice(UI_USED);
+    } else return;
+    store_progress();
+}
+static void extras(int key) {
+    if(panel == COAST_VIEW) {
+        if(key == E0_BACK || key == E0_OK) panel = PAUSE;
+        else if(key) inspect_node = neighbor(inspect_node,key);
+        return;
+    }
+    if(panel == FISHING) { fishing_step(key); return; }
+    if(key == E0_BACK) {
+        if(panel == BAG) { panel = PAUSE; return; }
+        go_map();
+        return;
+    }
+    if(!key) return;
+    if(panel == FIRE && key == E0_OK) rest(node);
+    else if(panel == INFO && key == E0_OK) local_action();
+    else if(panel == MERCHANT && key == E0_OK) { slot_id = 0; panel = SHOP; }
+    else if(panel == BELLS) bells_step(key);
+    else if(panel == BAG) bag_key(key);
+    else if(panel == SHOP) {
+        message = 0;
+        if(key == E0_UP) slot_id = (slot_id+2)%3;
+        if(key == E0_DOWN) slot_id = (slot_id+1)%3;
+        if(key == E0_OK) trade();
+    }
+}
+
+static int at_herb(void) {
+    return forest_x >= 2 && forest_x <= 4 && forest_y >= 2 && !(flags & HERB);
+}
+
+static int at_wall(void) {
+    return forest_x >= 10 && forest_y <= 2;
+}
+
+static void step_forest(int key) {
+    if(key == E0_BACK) { go_map(); reward = 0; return; }
+    if(key == E0_OK) {
+        if(at_herb()) {
+            if(potions >= 6) { timer=0; reward=UI_LIMIT; return; }
+            flags |= HERB;
+            potions = lesser(6,potions+1);
+            reward = UI_FOUND;
+        } else if(at_wall()) {
+            if(flags & PASS) { target = 6; arrive(); return; }
+            flags |= PASS;
+            reward = UI_PASSAGE;
+        }
+        timer = 0;
+        store_progress();
+        return;
+    }
+    int x = forest_x + (key == E0_RIGHT) - (key == E0_LEFT);
+    int y = forest_y + (key == E0_DOWN) - (key == E0_UP);
+    if(x < 0 || x > 11 || y < 0 || y > 3) return;
+    if(y == 0 && x >= 4 && x <= 6) return;
+    if(y == 3 && ((x >= 4 && x <= 5) || (x >= 8 && x <= 9) || x >= 11)) return;
+    if(x == 11 && y < 2) return;
+    forest_x = x;
+    forest_y = y;
+}
+
+
 static void bar(int x, int n, int maximum, int reverse) {
     int count = divide(53 * n + maximum - 1, maximum);
     box(x, 9, 55, 3, 1);
@@ -226,7 +748,7 @@ static void hud(void) {
         }
     }
     bar(0, hp, 100, 0);
-    bar(73, enemy_hp, 240, 1);
+    bar(73, enemy_hp, max_health, 1);
     // One or two chevrons mark the phase, independent of the menu.
     int first = phase == 1 ? 63 : 60;
     for(int i = 0; i < phase; i++) {
@@ -420,13 +942,28 @@ static void guardian(int x, int pose, int time) {
     int y = 13 + (divide(time, 420) & 1);
     if(pose == 1) y = 13;
     if(pose == 2) y = 15;
-    sprite(img_boss, x, y, 1);
+    if(rival == 1) sprite(img_shard,x+4,y+3,1);
+    else if(rival == 3) sprite(img_husk,x+1,y+3,1);
+    else if(rival == 4) sprite(img_crawler,x+1,y+7,1);
+    else if(rival == 6) {
+        sprite(img_shard,x+4,y+3,1);
+        for(int i = 0; i < 3; i++) flash(x+5+i*16,y+5+(i&1),2);
+        for(int i = 0; i < 7; i++) {
+            line(x+15+i,y+14,x+2+i,y+28,1);
+            line(x+26+i,y+14,x+39+i,y+28,1);
+        }
+        line(x+20,y+13,x+6,y+26,0);
+        line(x+28,y+13,x+42,y+26,0);
+        line(x+9,y+8,x+4,y+11,1);
+        line(x+35,y+7,x+44,y+10,1);
+    } else sprite(img_boss, x, y, 1);
     if(phase == 2) {
         line(x + 20, y + 10, x + 28, y + 10, 1);
         pixel(x + 23, y + 9, 1);
         flash(x + 24, y + 21, 3);
     }
-    if(pose == 1) windup(x, y, elapsed + (mode == CHARGE ? WARNING_MS : 0));
+    if(pose == 1 && rival != 7) flash(x+6,y+11,1+(divide(time,170)&1));
+    if(pose == 1 && rival == 7) windup(x, y, elapsed + (mode == CHARGE ? WARNING_MS : 0));
     if(pose == 2) enemy_cut(x, y);
 }
 
@@ -507,17 +1044,21 @@ static void scene(void) {
 static void tab(int x, int width, int index, const uint8_t* icon, int name) {
     int focus = selected == index;
     if(focus) box(x, 52, width, 12, 1);
-    sprite(icon, x + 2, 54, 1 - focus);
-    text_at(x + 12, 55, name, 1 - focus);
+    if(index != POTION) sprite(icon, x + 1, 54, 1 - focus);
+    text_at(x + (index == POTION ? (language ? 5 : 2) : 11), 55, name, 1 - focus);
 }
 
 static void command_menu(void) {
     box(0, 51, 128, 1, 1);
-    tab(0, 48, HIT, img_blade, UI_ATTACK);
-    tab(49, 42, SKILL, img_burst, UI_SKILL);
-    tab(92, 36, POTION, img_bottle, UI_HEAL);
-    box(48, 53, 1, 10, 1);
-    box(91, 53, 1, 10, 1);
+    tab(0, 47, HIT, img_blade, UI_ATTACK);
+    tab(47, 42, SKILL, img_burst, UI_SKILL);
+    tab(89, 39, POTION, img_bottle, UI_HEAL);
+    int x = selected == HIT ? 23 : (selected == SKILL ? 68 : 108);
+    int y = 46 + (divide(anim,320) & 1);
+    box(x-3,45,7,6,0);
+    box(x-2,y,5,1,1);
+    box(x-1,y+1,3,1,1);
+    pixel(x,y+2,1);
 }
 
 static void banner(int label) {
@@ -545,25 +1086,22 @@ static void warning_screen(void) {
 }
 
 static void meter(int y, int fraction) {
-    box(3, y, 122, 7, 1);
-    box(4, y + 1, 120, 5, 0);
-    // From 64% to 100%: dodge. From 75.5% to 88.5%: parry.
-    for(int i = 77; i < 120; i++) {
-        for(int j = 0; j < 5; j++) {
-            if((i >= 91 && i <= 106) || (i + j) % 2 == 0) pixel(4 + i, y + 1 + j, 1);
+    box(3,y,122,9,1);
+    box(4,y+1,120,7,0);
+    for(int i=77;i<120;i++) {
+        for(int j=0;j<7;j++) {
+            if((i >= 91 && i <= 106) || (i+j)%2==0) pixel(4+i,y+1+j,1);
         }
     }
-    int x = 4 + divide(119 * fraction + 500, 1000);
-    box(x - 1, y - 1, 3, 9, 0);
-    box(x, y - 1, 1, 9, 1);
-    line(x - 2, y - 3, x, y - 1, 1);
-    line(x + 2, y - 3, x, y - 1, 1);
-    box(x - 2, y - 3, 5, 1, 1);
+    int x=4+divide(119*fraction+500,1000);
+    box(x-4,y-1,9,11,0);
+    box(x-2,y-2,5,13,1);
+    for(int j=0;j<4;j++) box(x-5+j,y-5+j,11-2*j,1,1);
 }
 
 static void charge_screen(void) {
-    box(0, 51, 128, 13, 0);
-    meter(55, divide(greater(0, elapsed - delay_ms) * 1000, duration));
+    box(0,47,128,17,0);
+    meter(53, divide(greater(0, elapsed - delay_ms) * 1000, duration));
 }
 
 
@@ -608,23 +1146,21 @@ static void help_actions(void) {
     center(23, UI_HIT_DESC, 1);
     center(33, UI_PRICE, 1);
     text_at(8, 43, UI_POTION_DESC, 1);
-    number(102, 43, potions, 1);
+    number(110, 43, potions, 1);
     banner(UI_NEXT);
 }
 
 static void help_defense(void) {
     heading(UI_DEFENSE);
-    text_at(3, 13, UI_PARRY, 1);
-    text_at(3, 23, UI_DODGE, 1);
-    box(100, 13, 11, 6, 1);
-    for(int x = 89; x <= 121; x++) {
-        for(int y = 23; y <= 28; y++) {
-            if((x >= 100 && x <= 110) || (x + y) % 2 == 0) pixel(x,y,1);
-        }
+    text_at(2,12,UI_PARRY,1);
+    text_at(2,21,UI_DODGE,1);
+    box(109,12,10,6,1);
+    for(int x=100;x<=124;x++) {
+        for(int y=21;y<=26;y++) if((x>=109 && x<119) || (x+y)%2==0) pixel(x,y,1);
     }
-    meter(35, 820);
-    center(44, UI_COUNTER_DESC, 1);
-    banner(UI_PREVIOUS);
+    meter(32,820);
+    center(44,UI_COUNTER_DESC,1);
+    banner(UI_COUNTER2LINE);
 }
 
 static void menu_item(int y, int id, int name) {
@@ -638,19 +1174,460 @@ static void menu_item(int y, int id, int name) {
 }
 
 static void pause_screen(void) {
+    if(paused_at == MAP) {
+        menu_item(3, 0, UI_RESUME);
+        menu_item(13, 1, UI_BAG);
+        menu_item(23, 2, UI_ROAM);
+        menu_item(33, 3, UI_SETTINGS);
+        menu_item(43, 4, UI_MAIN);
+        menu_item(53, 5, UI_QUIT);
+        return;
+    }
     heading(UI_TITLE);
     menu_item(13, 0, UI_RESUME);
     menu_item(23, 1, UI_HELP);
     menu_item(33, 2, UI_SETTINGS);
-    menu_item(43, 3, UI_RESTART);
+    menu_item(43, 3, UI_RETREAT);
     menu_item(53, 4, UI_QUIT);
+}
+
+static void landscape(const uint8_t* src) {
+    for(int i = 0; i < 848; i++) e0_pixels[i] = src[i];
+}
+
+static void shot(int id) {
+    for(int i = 0; i < 704; i++) e0_pixels[i] = shots[(id-14)*704+i];
+}
+static void captions(int a, int b) {
+    box(0,44,128,20,1);
+    center(46,a,0);
+    center(55,b,0);
+}
+static void panorama(int id) {
+    for(int i=0;i<1024;i++) e0_pixels[i]=views[id*1024+i];
+}
+static void chapter_frame(void) {
+    if(panel == ENDING && page == 9) {
+        panorama(2);
+        captions(UI_CHAPTER,UI_END);
+        return;
+    }
+    if(panel == INTRO && (!leaf || page < 2)) {
+        panorama(page);
+        if(!leaf) {
+            box(117,54,10,9,1);
+            for(int j=0;j<4;j++) box(120+j,55+j,1,7-2*j,0);
+        } else {
+            int pos = book_pos();
+            int y = page == 0 ? 53 : 44;
+            box(0,y-3,128,67-y,1);
+            for(int j=0;j<2 && journal[pos]!=255;j++) {
+                int len=0;
+                while(journal[pos+len]) len++;
+                for(int i=0;i<len;i++) letter(64-3*len+6*i,y+9*j,journal[pos+i],0);
+                pos+=len+1;
+            }
+        }
+        return;
+    }
+    for(int k=0;k<1024;k++) e0_pixels[k]=255;
+    int pos = book_pos();
+    for(int j=0;j<6 && journal[pos]!=255;j++) {
+        int x=1;
+        while(journal[pos]) {
+            letter(x,1+9*j,journal[pos],0);
+            x+=6;
+            pos++;
+        }
+        pos++;
+    }
+    box(1,59,94,1,0);
+    int pct=panel==INTRO ? 10 : (panel==ENDING ? page+2 : (page+1)*5);
+    box(1,58,9*pct,3,0);
+    text_at(99,55,UI_NEXT9,0);
+}
+
+static int visited(int i) {
+    if(i == 2) return flags & PASS;
+    if(i == 9) return quests & ARCHIVE;
+    if(i == 11) return quests & BRIDGED;
+    if(i == 13) return quests & CHIMES;
+    if(i == 14) return quests & SUPPER;
+    if(i == 15) return quests & EXTRA_BOAT;
+    return flags & bit_for(i);
+}
+
+static void coast_screen(void) {
+    int ox = lesser(128,greater(0,layout_x[inspect_node]-64)) & 248;
+    int oy = lesser(92,greater(0,layout_y[inspect_node]-26));
+    for(int row=0;row<52;row++) {
+        int start = 32*(row+oy)+(ox>>3);
+        for(int i=0;i<16;i++) e0_pixels[16*row+i]=coast[start+i];
+    }
+    for(int i=0;i<18;i++) {
+        int u = layout_x[i]-ox;
+        int v = layout_y[i]-oy;
+        if(layout_x[i] && u >= 0 && u <= 127 && v >= 0 && v <= 51) {
+            int marked = visited(i);
+            if(marked) {
+                box(u+3,v-8,6,5,0);
+                line(u+3,v-6,u+5,v-4,1);
+                line(u+5,v-4,u+8,v-7,1);
+            }
+        }
+    }
+    if(!(flags & PASS)) {
+        int a = 100-ox;
+        int b = 67-oy;
+        box(a-3,b-3,7,7,0);
+        line(a-2,b-2,a+2,b+2,1);
+        line(a-2,b+2,a+2,b-2,1);
+    }
+    int x=layout_x[inspect_node]-ox;
+    int y=layout_y[inspect_node]-oy;
+    for(int i=-1;i<=1;i+=2) {
+        for(int j=-1;j<=1;j+=2) {
+            box(x+9*i-(i>0?5:0),y+9*j-(j>0?1:0),6,2,1);
+            box(x+9*i-(i>0?1:0),y+9*j-(j>0?5:0),2,6,1);
+        }
+    }
+    if(inspect_node != node) {
+        int u=layout_x[node]-ox;
+        int v=layout_y[node]-oy-12;
+        box(u-3,v-1,7,5,0);
+        box(u-2,v,5,1,1);
+        box(u-1,v+1,3,1,1);
+        pixel(u,v+2,1);
+    }
+    banner(loc(inspect_node));
+}
+
+static void map_pin(int x, int y) {
+    box(x-1,y-6,7,5,0);
+    box(x,y-6,1,7,1);
+    box(x+1,y-6,4,3,1);
+    box(x-2,y,5,1,1);
+}
+
+static void overview(void) {
+    for(int i=0;i<18;i++) {
+        for(int k=0;k<4;k++) {
+            int dst=links[4*i+k];
+            if(dst>i) line(mini_x[i],mini_y[i],mini_x[dst],mini_y[dst],1);
+        }
+    }
+    if(target!=node) {
+        int x=mini_x[node];
+        int y=mini_y[node];
+        int u=mini_x[target];
+        int v=mini_y[target];
+        int dx=greater(x-u,u-x);
+        int dy=greater(y-v,v-y);
+        int a=dy>dx ? 1 : 0;
+        int b=1-a;
+        line(x+a,y+b,u+a,v+b,1);
+        line(x-a,y-b,u-a,v-b,1);
+    }
+    for(int i=0;i<18;i++) {
+        int x=mini_x[i];
+        int y=mini_y[i];
+        if(x) {
+            box(x-2,y-2,5,5,0);
+            box(x-1,y-1,3,3,1);
+            if(!visited(i)) pixel(x,y,0);
+        }
+    }
+    if(target!=node) {
+        int x=mini_x[target];
+        int y=mini_y[target];
+        box(x-2,y-3,5,7,1);
+        box(x-3,y-2,7,5,1);
+        box(x-1,y-1,3,3,0);
+    }
+    map_pin(mini_x[node],mini_y[node]);
+}
+
+static void direction_icon(int k,int y,int ink) {
+    int dx=k==E0_LEFT ? -1 : (k==E0_RIGHT ? 1 : 0);
+    int dy=k==E0_UP ? -1 : (k==E0_DOWN ? 1 : 0);
+    int x=59;
+    line(x-3*dx,y-3*dy,x+3*dx,y+3*dy,ink);
+    for(int i=0;i<4;i++) {
+        int a=x+(3-i)*dx;
+        int b=y+(3-i)*dy;
+        line(a-i*dy,b-i*dx,a+i*dy,b+i*dx,ink);
+    }
+}
+
+static int map_action(void) {
+    if(target != node) return blocked(target) ? UI_WHY : UI_TRIP;
+    if(node == 0 || node == 11) return UI_CAMP_BTN;
+    if(node == 3) return UI_FISH_BTN;
+    if(foe(node) || node == 6) return UI_ROADS_BTN;
+    return UI_VISIT_BTN;
+}
+
+static void world_screen(void) {
+    box(0,0,128,11,1);
+    box(6,2,1,7,0);
+    box(7,2,5,3,0);
+    box(4,8,5,1,0);
+    center(2,loc(node),0);
+    overview();
+    box(53,11,1,41,1);
+    int count=0;
+    for(int k=1;k<=4;k++) if(neighbor(node,k)!=node) count++;
+    int top=13;
+    if(count < 4) {
+        text_at(59,13,UI_WHERE,1);
+        top=23+(3-count)*4;
+    }
+    for(int i=0;i<4;i++) {
+        int k=i==0 ? E0_UP : (i==1 ? E0_RIGHT : (i==2 ? E0_DOWN : E0_LEFT));
+        int dst=neighbor(node,k);
+        if(dst!=node) {
+            int ink=dst!=target;
+            if(!ink) box(54,top-1,74,10,1);
+            direction_icon(k,top+3,ink);
+            text_at(65,top,word_at(route_names,dst),ink);
+            if(blocked(dst)) {
+                box(121,top+3,5,4,ink);
+                box(122,top,3,3,ink);
+                pixel(123,top+1,!ink);
+                pixel(123,top+2,!ink);
+            }
+            top+=10;
+        }
+    }
+    if(reward && timer < 1450) banner(reward);
+    else banner(map_action());
+}
+
+static void notice_bar(int fallback) {
+    banner(message && timer < 1500 ? message : fallback);
+}
+static void item_row(int y, int row, int label, int price) {
+    int ink = slot_id != row;
+    if(!ink) box(0,y-1,128,10,1);
+    text_at(10,y,label,ink);
+    letter(106,y,row == 2 ? 43 : 45,ink);
+    number(112,y,price,ink);
+}
+static void draw_item(int item, int index) {
+    int x=5+30*(index%4);
+    int y=11+15*divide(index,4);
+    int ink=index!=slot_id;
+    if(!ink) box(x,y,28,14,1);
+    for(int j=0;j<10;j++) {
+        int bits=word_at(item_icons,10*item+j);
+        for(int i=0;i<10;i++) if(bits&(512>>i)) pixel(x+2+i,y+2+j,ink);
+    }
+    if(item==weapon) {
+        line(x+16,y+7,x+19,y+10,ink);
+        line(x+19,y+10,x+25,y+4,ink);
+    }
+    if(item>=3 && item<=5) number(x+15,y+4,item==3 ? potions : (item==4 ? coins : fish),ink);
+}
+static void inventory(void) {
+    box(0,0,128,10,1);
+    text_at(3,1,UI_BAG,0);
+    number(89,1,hp,0);
+    text_at(113,1,UI_HP,0);
+    int index=0;
+    for(int i=0;i<8;i++) {
+        if(present(i)) {
+            draw_item(i,index);
+            index++;
+        }
+    }
+    box(0,41,128,1,1);
+    int id=bag_item(slot_id);
+    int detail=UI_BRIDGE_HINT;
+    if(id<3) {
+        text_at(7,44,gear(id),1);
+        text_at(62,44,id==weapon ? UI_WORN : UI_WEAR,1);
+        detail=id==0 ? UI_STATS0 : (id==1 ? UI_STATS1 : UI_STATS2);
+    } else {
+        if(id==3) { center(44,UI_POTION,1); detail=hp==100 ? UI_FULL : UI_USE_POT; }
+        if(id==4) { center(44,UI_CASH,1); detail=UI_COIN_HINT; }
+        if(id==5) { center(44,UI_FISH,1); detail=UI_FISH_HINT; }
+        if(id==6) center(44,UI_KEY,1);
+        if(id==7) center(44,UI_LENS,1);
+    }
+    notice_bar(detail);
+}
+static void shop_screen(void) {
+    heading(UI_PORT);
+    text_at(4,13,UI_CASH,1); number(46,13,coins,1);
+    text_at(72,13,UI_FISH,1); number(112,13,fish,1);
+    item_row(23,0,UI_POTION,5);
+    item_row(33,1,UI_W1,12);
+    item_row(43,2,UI_SELL,4);
+    notice_bar(UI_BUY);
+}
+static void fire_screen(void) {
+    shot(14);
+    int f = divide(timer,140);
+    for(int i=0;i<11;i++) {
+        int h = 4+(f*3+i*7)%7+lesser(i,10-i);
+        box(61+i,35-h,1,h,1);
+        if(i>2 && i<8) box(61+i,30+i%3,1,4,0);
+    }
+    for(int i=0;i<4;i++) pixel(60+(f+i*7)%15,20-(f+4*i)%14,0);
+    box(0,44,128,20,1);
+    sprite(img_heart,18,45,0);number(32,46,hp,0);
+    sprite(img_bottle,78,45,0);number(93,46,potions,0);
+    int info = divide(timer,2100)%2;
+    center(55,info == 0 ? UI_CAMP_OK : UI_RETURN9,0);
+}
+static void fishing_screen(void) {
+    shot(15);
+    int bite = catch_time && timer >= catch_time;
+    int y = bite ? 29 : 23;
+    box(66,22,9,10,0);
+    box(68,y,5,4,1);
+    if(bite) {
+        box(66,9,9,12,0);
+        box(69,10,3,7,1);
+        box(69,18,3,2,1);
+    }
+    int label = UI_CAST;
+    if(catch_time) label = bite ? UI_REEL : UI_WAIT;
+    else if(fish >= 9) label = UI_LIMIT;
+    box(0,42,128,10,0);
+    if(message && timer < 1450) center(44,message,1);
+    else {
+        text_at(1,44,UI_FISH,1);
+        number(34,44,fish,1);
+        text_at(51,44,UI_LEAVEPIER,1);
+    }
+    banner(label);
+}
+static void local_screen(void) {
+    heading(loc(node));
+    int a = UI_B1;
+    int b = UI_B2;
+    int c = UI_B3;
+    if(node == 14) {
+        if(quests & SUPPER) { a=UI_H4; b=UI_H5; c=UI_OK_MAP; }
+        else { a=UI_H1; b=UI_H2; c=UI_H3; }
+    }
+    if(node == 15) {
+        if(quests & EXTRA_BOAT) { a=UI_J4; b=UI_J5; c=UI_OK_MAP; }
+        else { a=UI_J1; b=UI_J2; c=UI_J3; }
+    }
+    center(18,a,1);
+    center(33,b,1);
+    notice_bar(c);
+}
+static void bells_screen(void) {
+    heading(UI_BELLS);
+    if(quests & CHIMES) {
+        sprite(img_blade,60,17,1);
+        center(34,UI_E4,1);
+        banner(UI_OK_MAP);
+        return;
+    }
+    center(14,UI_E1,1);
+    center(24,UI_E2,1);
+    for(int i=0;i<3;i++) {
+        int x=38+26*i;
+        box(x-8,46,16,1,1);
+        if(i<pulses) {
+            int wide = (tune>>(pulses-1-i))&1;
+            box(x-(wide?6:2),37,wide?12:4,4,1);
+        }
+    }
+    notice_bar(UI_REPEAT9);
+}
+static void extra_screen(void) {
+    if(panel == COAST_VIEW) coast_screen();
+    if(panel == INFO) local_screen();
+    if(panel == BELLS) bells_screen();
+    if(panel == FIRE) fire_screen();
+    if(panel == FISHING) fishing_screen();
+    if(panel == BAG) inventory();
+    if(panel == SHOP) shop_screen();
+    if(panel == MERCHANT) { shot(16); captions(UI_PORT,UI_PORT2); }
+}
+
+static void forest_screen(void) {
+    landscape(bg_forest);
+    if(!(flags & HERB)) {
+        line(34,33,37,37,1);
+        line(40,33,37,37,1);
+        line(37,32,37,38,1);
+        box(34,34,2,2,1);
+        box(39,34,2,2,1);
+    }
+    if(flags & PASS) box(108,13,5,15,0);
+    int x = 15 + forest_x * 8;
+    int y = 17 + forest_y * 6;
+    box(x-4,y-5,9,11,0);
+    sprite(img_walker,x-4,y-5,1);
+    if(reward && timer < 1200) banner(reward);
+    else if(at_wall()) banner((flags & PASS) ? UI_GO_ALTAR : UI_STONE);
+    else if(at_herb()) banner(UI_PICK);
+    else banner(UI_WOOD);
+}
+
+static void place_screen(void) {
+    heading(loc(target));
+    if(blocked(target)) {
+        int reason = blocked(target);
+        int a = UI_GET_LENS;
+        int b = UI_GET_LENS2;
+        if(reason == 2) { a = UI_B4; b = UI_B5; }
+        if(reason == 3) { a = UI_B6; b = UI_B7; }
+        if(reason == 4) { a = UI_PASS1; b = UI_PASS2; }
+        center(20,a,1);
+        center(33,b,1);
+        banner(UI_OK_MAP);
+    } else {
+        center(15,enemy_name(foe(target)),1);
+        sprite(img_heart,15,28,1);
+        number(27,28,hp,1);
+        sprite(img_bottle,50,27,1);
+        number(61,28,potions,1);
+        sprite(img_skull,80,28,1);
+        number(93,28,enemy_size(foe(target)),1);
+        if(target == 10 && potions < 6) center(41,UI_ELITE_BONUS,1);
+        else center(41,UI_GO_BACK,1);
+        banner(UI_BATTLE_START);
+    }
+}
+
+static void title_screen(void) {
+    heading(UI_TITLE);
+    if(saved) menu_item(13,0,UI_CONTINUE);
+    else center(13,UI_CHAPTER,1);
+    menu_item(23,1,UI_NEW);
+    menu_item(33,2,UI_SETTINGS);
+    menu_item(43,3,UI_HELP);
+    menu_item(53,4,UI_QUIT);
+}
+
+static void guide_screen(void) {
+    heading(UI_WORLD);
+    center(13,UI_MAP1,1);
+    center(23,UI_MAP2,1);
+    center(33,UI_MAP3,1);
+    center(43,UI_MAP4,1);
+    banner(UI_MAP5);
 }
 
 static void settings_screen(void) {
     heading(UI_SETTINGS);
-    center(14, UI_LANGUAGE, 1);
-    menu_item(26, E0_EN, UI_EN);
-    menu_item(39, E0_RU, UI_RU);
+    text_at(5,18,UI_LANGUAGE,setting != 0);
+    text_at(5,35,UI_MUSIC,setting != 1);
+    int y = setting == 0 ? 18 : 35;
+    box(0,y-3,128,13,1);
+    text_at(5,y,setting == 0 ? UI_LANGUAGE : UI_MUSIC,0);
+    int level = loudness == 0 ? UI_OFF : (loudness == 1 ? UI_LOW : (loudness == 2 ? UI_MID : UI_HIGH));
+    text_at(70,18,choice ? UI_RU : UI_EN,setting != 0);
+    text_at(70,35,level,setting != 1);
+    letter(61,y,60,0);
+    letter(120,y,62,0);
     banner(UI_APPLY);
 }
 
@@ -664,19 +1641,28 @@ static void results(void) {
     number(101, 34, dodges, 1);
     text_at(9, 44, UI_COUNTERS, 1);
     number(101, 44, counters, 1);
-    banner(UI_REPLAY);
+    banner(mode == VICTORY ? UI_TRAVEL : UI_OK_RETURN);
 }
 
 static void render(void) {
     for(int i = 0; i < E0_SIZE; i++) e0_pixels[i] = 0;
+    if(panel >= FIRE) { extra_screen(); return; }
+    if(panel == TITLE) { title_screen(); return; }
+    if(panel == GUIDE) { guide_screen(); return; }
+    if(panel == MAP) { world_screen(); return; }
+    if(panel == WOODS) { forest_screen(); return; }
+    if(panel == PLACE) { place_screen(); return; }
+    if(panel == INTRO || panel == STORY || panel == ENDING) { chapter_frame(); return; }
+    if(panel == SAVE_WARN) { heading(UI_TITLE); center(26,UI_SAVE_WARN,1); banner(UI_TRAVEL); return; }
     if(panel == SKILLS) { skill_menu(); return; }
     if(panel == PAUSE) { pause_screen(); return; }
     if(panel == SETTINGS) { settings_screen(); return; }
     if(panel == ACTION_HELP) { help_actions(); return; }
     if(panel == DEFENSE_HELP) { help_defense(); return; }
-    if(panel == CONFIRM_RESET || panel == CONFIRM_EXIT) {
-        heading(UI_PAUSED);
-        if(panel == CONFIRM_RESET) center(22, UI_RESET_Q, 1);
+    if(panel == CONFIRM_RESET || panel == CONFIRM_EXIT || panel == NEW_CONFIRM) {
+        heading(return_to == TITLE ? UI_TITLE : UI_PAUSED);
+        if(panel == NEW_CONFIRM) center(22,UI_REPLACE,1);
+        else if(panel == CONFIRM_RESET) center(22, paused_at == MAP ? UI_LEAVE : UI_RETREAT_Q, 1);
         else center(22, UI_EXIT_Q, 1);
         center(35, UI_CANCEL, 1);
         banner(UI_CONFIRM);
@@ -701,7 +1687,12 @@ static void render(void) {
     } else if(mode == SECOND_PHASE) {
         banner(UI_PHASE);
     } else if(mode == ATTACK) {
-        if(move_id == HIT) banner(gain ? UI_HIT_GAIN : UI_HIT);
+        if(move_id == HIT) {
+            int label = gain ? UI_HIT_GAIN : UI_HIT;
+            if(weapon == 1) label = gain ? UI_HIT_GAIN1 : UI_HIT1;
+            if(weapon == 2) label = gain ? UI_HIT_GAIN2 : UI_HIT2;
+            banner(label);
+        }
         if(move_id == SKILL) {
             if(skill_id == CLEAVE) banner(UI_CUT);
             else if(skill_id == FLURRY) {
@@ -711,10 +1702,10 @@ static void render(void) {
                 else banner(UI_FLURRY_C);
             } else banner(skill_damage == 120 ? UI_STAND_120 : UI_STAND_90);
         }
-        if(move_id == COUNTER) banner(UI_COUNTER);
+        if(move_id == COUNTER) banner(weapon == 1 ? UI_COUNTER1 : (weapon == 2 ? UI_COUNTER2 : UI_COUNTER));
         if(move_id == POTION) {
             box(0, 52, 128, 12, 1);
-            text_at(28, 55, UI_HEAL_GAIN, 0);
+            text_at(19, 55, UI_HEAL_GAIN, 0);
             number(70, 55, change, 0);
             text_at(change < 10 ? 82 : 88, 55, UI_HP, 0);
         }
@@ -723,7 +1714,7 @@ static void render(void) {
         else if(outcome == EVADED) banner(UI_DODGED);
         else {
             box(0, 52, 128, 12, 1);
-            if(late == 2) text_at(31, 55, UI_MISSED, 0);
+            if(late == 2) text_at(8, 55, UI_MISSED, 0);
             else if(late) text_at(25, 55, UI_LATE, 0);
             else text_at(19, 55, UI_EARLY, 0);
             letter(86, 55, 45, 0);
@@ -746,13 +1737,14 @@ int e0_language(void) {
     return language;
 }
 
-void e0_reset(void) {
+static void reset_fight(void) {
     panel = BATTLE;
     selected = HIT;
     menu = 0;
     ap = 3;
     hp = 100;
-    enemy_hp = 240;
+    max_health = 390;
+    enemy_hp = max_health;
     turn = 1;
     phase = 1;
     potions = 2;
@@ -775,7 +1767,6 @@ void e0_reset(void) {
     anim = 0;
     rng = 278;
     set_mode(CHOICE);
-    render();
 }
 
 static void start_attack(int action) {
@@ -804,10 +1795,19 @@ static void start_attack(int action) {
 // bringing the two new patterns forward when the boss first changes phase.
 static void prepare_wave(void) {
     int options = phase == 1 ? 15 : 63;
+    if(rival == 1) options = 7;
+    if(rival == 3) options = 13;
+    if(rival == 4) options = 22;
+    if(rival == 6 && phase == 1) options = 30;
     int fresh = (1 << COMBO) | (1 << FURY);
     if(available == 0) available = options;
     int pool = available;
-    if(phase == 1 && pattern_count == 0) pool = 1 << NORMAL;
+    if(phase == 1 && pattern_count == 0) {
+        pool = 1 << NORMAL;
+        if(rival == 3) pool = 1 << CRUSH;
+        if(rival == 4) pool = 1 << QUICK;
+        if(rival == 6) pool = 1 << COMBO;
+    }
     if(phase == 2 && pattern_count < 2) pool = available & fresh;
     if((pool & (pool - 1)) != 0) pool &= ~(1 << pattern);
     rng = (rng * 109 + anim + 89) % 65521;
@@ -825,10 +1825,13 @@ static void prepare_wave(void) {
     available &= ~(1 << pattern);
     pattern_count++;
     strike_count = wave_size(pattern);
-    strike_damage = phase == 1 ? 14 : 19;
+    strike_damage = rival == 1 ? 22 : 27;
+    if(pattern == CRUSH) strike_damage = 39;
+    if(pattern == DOUBLE_THRUST) strike_damage = 17;
+    if(rival == 7) strike_damage += 6;
     // Missing a long combination should not take nearly the whole life bar.
-    if(pattern == COMBO) strike_damage = 10;
-    if(pattern == FURY) strike_damage = 9;
+    if(pattern == COMBO) strike_damage = rival == 7 ? 16 : 13;
+    if(pattern == FURY) strike_damage = 14;
     strike = 0;
     streak = 0;
     set_mode(WARNING);
@@ -837,6 +1840,8 @@ static void prepare_wave(void) {
 static void next_strike(void) {
     strike++;
     duration = travel_ms(pattern, strike);
+    if(rival == 7 || rival == 6) duration = divide(duration * (phase == 1 ? 91 : 83),100);
+    if(rival == 3 && pattern == DOUBLE_THRUST && strike == 2) duration += 270;
     delay_ms = pattern == CRUSH ? 650 : 0;
     set_mode(CHARGE);
 }
@@ -870,7 +1875,7 @@ static void next_turn(void) {
 }
 
 static int phase_changed(void) {
-    if(phase == 1 && enemy_hp <= 120) {
+    if(rival >= 6 && phase == 1 && enemy_hp * 2 <= max_health) {
         phase = 2;
         available = 0;
         pattern_count = 0;
@@ -880,13 +1885,10 @@ static int phase_changed(void) {
 }
 
 static void advance(int key) {
-    if(mode == EXITING || mode == VICTORY || mode == DEFEAT) {
-        if(key == E0_OK) e0_reset();
-        if(key == E0_BACK) set_mode(EXITING);
-    } else if(mode == CHOICE) {
+    if(mode == CHOICE) {
         if(error_msg && elapsed >= 1100) error_msg = 0;
-        if(key == E0_LEFT || key == E0_RIGHT) {
-            selected = (selected + (key == E0_LEFT ? 2 : 1)) % 3;
+        if(key == E0_LEFT || key == E0_RIGHT || key == E0_UP || key == E0_DOWN) {
+            selected = (selected + ((key == E0_LEFT || key == E0_UP) ? 2 : 1)) % 3;
             error_msg = 0;
         }
         if(key == E0_OK) {
@@ -900,7 +1902,7 @@ static void advance(int key) {
         int hits = flurry_active() ? 3 : 1;
         if(landed < hits && enemy_hp > 0 && elapsed >= impact_time(landed)) {
             landed++;
-            int dmg = move_id == HIT ? 24 : (move_id == SKILL ? skill_damage : 42);
+            int dmg = move_id == HIT ? base_hit() : (move_id == SKILL ? skill_damage : counter_hit());
             if(move_id == POTION) hp += change;
             else enemy_hp = greater(0, enemy_hp - dmg);
         }
@@ -928,40 +1930,137 @@ static void advance(int key) {
     }
 }
 
+static void enter_fight(void) {
+    rival = foe(target);
+    entry_hp = hp;
+    entry_pots = potions;
+    reset_fight();
+    hp = entry_hp;
+    potions = entry_pots;
+    max_health = enemy_size(rival);
+    enemy_hp = max_health;
+    panel = BATTLE;
+}
+
+static void settle_fight(void) {
+    if(mode == DEFEAT) {
+        rest((quests & BRIDGED) ? 11 : 0);
+    } else {
+        node = target;
+        flags |= bit_for(node);
+        coins = lesser(99,coins+5);
+        reward = UI_FOELOOT;
+        if(node == 1) { quests |= CRANK; reward = UI_LENS_GET; }
+        if(node == 10 && potions < 6) { potions++; reward = UI_FOUND; }
+        go_map();
+        if(node == 17) { panel = ENDING; page = 0; leaf = 1; }
+    }
+    mode = CHOICE;
+}
+
+static void map_step(int key) {
+    if(key == E0_BACK) {
+        if(target != node) { target = node; reward = 0; return; }
+        paused_at = MAP;
+        menu = 0;
+        panel = PAUSE;
+    } else if(key == E0_OK) {
+        reward = 0;
+        if(target == node && (foe(node) || node == 6)) {
+            reward = UI_SELECT_ROAD;
+            timer = 0;
+            return;
+        }
+        arrive();
+    } else if(key) {
+        reward = 0;
+        int next = neighbor(node,key);
+        if(next != node) target = next;
+        else {
+            target = node;
+            timer = 0;
+            reward = UI_NO_PATH;
+        }
+    }
+}
+
 static void navigate(int key) {
-    if(panel == SKILLS) {
+    if(panel >= FIRE) { extras(key); return; }
+    if(panel == INTRO || panel == STORY || panel == ENDING) { story_step(key); return; }
+    if(panel == TITLE) { step_title(key); return; }
+    if(panel == MAP) { map_step(key); return; }
+    if(panel == WOODS) { step_forest(key); return; }
+    if(!key && panel != SKILLS) return;
+    if(panel == PLACE) {
+        if(key == E0_BACK) go_map();
+        else if(key == E0_OK) {
+            if(blocked(target)) go_map();
+            else enter_fight();
+        }
+    } else if(panel == SAVE_WARN) {
+        if(key) panel = save_return;
+    } else if(panel == NEW_CONFIRM) {
+        if(key == E0_OK) begin_journey();
+        if(key == E0_BACK) main_menu();
+    } else if(panel == SKILLS) {
         if(key == E0_BACK) panel = BATTLE;
         if(key == E0_UP || key == E0_LEFT) skill_id = (skill_id + 2) % 3;
         if(key == E0_DOWN || key == E0_RIGHT) skill_id = (skill_id + 1) % 3;
         if(key != E0_NONE) skill_error = 0;
         if(key == E0_OK) start_attack(SKILL);
     } else if(panel == PAUSE) {
-        if(key == E0_UP || key == E0_LEFT) menu = (menu + 4) % 5;
-        if(key == E0_DOWN || key == E0_RIGHT) menu = (menu + 1) % 5;
-        if(key == E0_BACK) panel = BATTLE;
+        int count = paused_at == MAP ? 6 : 5;
+        if(key == E0_UP || key == E0_LEFT) menu = (menu + count - 1) % count;
+        if(key == E0_DOWN || key == E0_RIGHT) menu = (menu + 1) % count;
+        if(key == E0_BACK) panel = paused_at;
         if(key == E0_OK) {
-            if(menu == 0) panel = BATTLE;
-            if(menu == 1) panel = ACTION_HELP;
-            if(menu == 2) {
+            return_to = PAUSE;
+            if(menu == 0) panel = paused_at;
+            if(menu == 1) {
+                if(paused_at == MAP) open_bag();
+                else panel=ACTION_HELP;
+            }
+            if(menu == 2 && paused_at == MAP) {
+                inspect_node = node;
+                panel = COAST_VIEW;
+            }
+            if(menu == count-3) {
                 choice = language;
+                loudness = volume;
+                setting = 0;
                 panel = SETTINGS;
             }
-            if(menu == 3) panel = CONFIRM_RESET;
-            if(menu == 4) panel = CONFIRM_EXIT;
+            if(menu == count-2) panel = CONFIRM_RESET;
+            if(menu == count-1) panel = CONFIRM_EXIT;
         }
     } else if(panel == SETTINGS) {
-        if(key == E0_UP || key == E0_DOWN || key == E0_LEFT || key == E0_RIGHT)
-            choice = 1 - choice;
-        if(key == E0_OK) e0_set_language(choice);
-        if(key == E0_OK || key == E0_BACK) panel = PAUSE;
-    } else if(panel == ACTION_HELP || panel == DEFENSE_HELP) {
-        if(key == E0_BACK) panel = PAUSE;
-        else if(key == E0_LEFT) panel = panel == DEFENSE_HELP ? ACTION_HELP : PAUSE;
-        else if(key == E0_RIGHT || key == E0_OK) panel = panel == ACTION_HELP ? DEFENSE_HELP : PAUSE;
-        else if(key == E0_UP || key == E0_DOWN) panel = panel == ACTION_HELP ? DEFENSE_HELP : ACTION_HELP;
+        if(key == E0_UP || key == E0_DOWN) setting = 1 - setting;
+        if(key == E0_LEFT || key == E0_RIGHT) {
+            if(setting == 0) choice = 1 - choice;
+            else loudness = (loudness + (key == E0_LEFT ? 3 : 1)) % 4;
+        }
+        if(key == E0_OK) {
+            e0_set_language(choice);
+            volume = loudness;
+        }
+        if(key == E0_OK || key == E0_BACK) panel = return_to;
+    } else if(panel == GUIDE || panel == ACTION_HELP || panel == DEFENSE_HELP) {
+        if(key == E0_BACK) panel = return_to;
+        else if(key == E0_LEFT || key == E0_UP) {
+            if(panel == DEFENSE_HELP) panel = ACTION_HELP;
+            else if(panel == ACTION_HELP) panel = GUIDE;
+            else panel = return_to;
+        } else if(key == E0_RIGHT || key == E0_OK || key == E0_DOWN) {
+            if(panel == GUIDE) panel = ACTION_HELP;
+            else if(panel == ACTION_HELP) panel = DEFENSE_HELP;
+            else panel = return_to;
+        }
     } else {
-        if(key == E0_BACK) panel = PAUSE;
-        if(key == E0_OK && panel == CONFIRM_RESET) e0_reset();
+        if(key == E0_BACK) panel = return_to;
+        if(key == E0_OK && panel == CONFIRM_RESET) {
+            if(paused_at == MAP) main_menu();
+            else { rest(0); mode = CHOICE; }
+        }
         if(key == E0_OK && panel == CONFIRM_EXIT) {
             panel = BATTLE;
             set_mode(EXITING);
@@ -969,20 +2068,148 @@ static void navigate(int key) {
     }
 }
 
+void e0_save_failed(void) {
+    if(panel != SAVE_WARN) {
+        save_return = panel;
+        panel = SAVE_WARN;
+        render();
+    }
+}
+
+void e0_reset(void) {
+    reset_fight();
+    rival = 7;
+    reward = 0;
+    track = 0;
+    main_menu();
+    render();
+}
+
+#define BOSS_BREAK 24
+static int track_start(int id) {
+    int pos = 2 * id;
+    return e0_tracks[pos] + 256 * e0_tracks[pos+1];
+}
+
+// Use the same motif across the journey. Cadences play once.
+// The gatekeeper repeats the slow section until the second phase.
+static int soundtrack(void) {
+    if(mode == EXITING || panel == PAUSE || panel == CONFIRM_RESET || panel == CONFIRM_EXIT) return 0;
+    if(panel == TITLE) return 1;
+    if(panel == INTRO) return page == 0 ? 1 : (page == 1 ? 2 : 3);
+    if(panel == FISHING || panel == FIRE) return 9;
+    if(panel == BATTLE || panel == SKILLS) {
+        if(mode == VICTORY) return 6;
+        if(mode == DEFEAT) return 7;
+        if(rival == 7) return phase == 1 ? 5 : 8;
+        return 4;
+    }
+    if(panel == PLACE && target == 17 && (flags & VILLAGE)) return 5;
+    if(panel == STORY || panel == ENDING) return 1;
+    if(panel == WOODS) return 2;
+    return 3;
+}
+
+void e0_audio(int ms) {
+    int level = panel == SETTINGS ? loudness : volume;
+    int want = level ? soundtrack() : 0;
+    pitch_hz = 0;
+    strength = 0;
+    if(level && panel == BELLS && pulses && timer < 390) {
+        pitch_hz = (tune & 1) ? 660 : 440;
+        strength = timer < 150 ? 12*level : 5*level;
+        return;
+    }
+    if(!want) { track = 0; return; }
+    int id = want == 8 ? 5 : (want == 9 ? 8 : want);
+    int start = track_start(id - 1);
+    int end = track_start(id);
+    if(want == 5) end = start + BOSS_BREAK;
+    if(want == 8) start += BOSS_BREAK;
+    if(track != want) {
+        track = want;
+        note = start;
+        clock_ms = 0;
+    } else clock_ms += lesser(ms,250);
+    while(note < end && clock_ms >= e0_notes[2*note+1] * 8) {
+        clock_ms -= e0_notes[2*note+1] * 8;
+        note++;
+    }
+    if(note >= end) {
+        if(track == 6 || track == 7 || clock_ms < (track <= 3 ? 1100 : 80)) {
+            clock_ms = lesser(clock_ms,2000);
+            return;
+        }
+        note = start;
+        clock_ms = 0;
+    }
+    int code = e0_notes[2*note];
+    int p = (code & 31) * 2;
+    int span = e0_notes[2*note+1] * 8;
+    int hold = (code & 128) ? divide(span * 57,100) : span - lesser(32,divide(span,10));
+    if(!p || clock_ms >= hold) return;
+    pitch_hz = e0_pitch[p] + 256 * e0_pitch[p+1];
+    // Taper long notes in steps. The speaker driver squares the amplitude.
+    int peak = (level == 1 ? 15 : (level == 2 ? 27 : 42)) + ((code >> 5) & 3) * level * 2;
+    int t = clock_ms;
+    if(t < 20) peak = divide(peak * 3,4);
+    if(t > 60) peak = divide(peak * 4,5);
+    if(t > 160) peak = divide(peak * 4,5);
+    if(t > 600) peak = divide(peak * 2,3);
+    if(t > 360 || hold-t < 30) peak = divide(peak * 3,4);
+    if(panel == BATTLE && (mode == CHARGE || mode == IMPACT)) peak = divide(peak * 3,4);
+    strength = peak;
+}
+
+int e0_frequency(void) {
+    return pitch_hz;
+}
+
+int e0_strength(void) {
+    return strength;
+}
+
+static int pier_state(void) {
+    if(panel != FISHING) return 0;
+    if(catch_time) return timer < catch_time ? 1 : 2;
+    return message && timer < 1450 ? 3 : 4;
+}
+
+int e0_redraw(int dt, int key) {
+    if(key || panel != FISHING) return 1;
+    int future = timer + lesser(100,dt);
+    // Republish the latest snapshot occasionally in case the GUI missed an update.
+    if(divide(timer,400) != divide(future,400)) return 1;
+    if(catch_time) return (timer < catch_time && future >= catch_time) || future > catch_time+850;
+    return message && timer < 1450 && future >= 1450;
+}
+
 void e0_step(int milliseconds, int button) {
+    // A long Back discards only the in-progress fight. Continue still
+    // restores the most recent checkpoint stored outside combat.
+    if(button == E0_HOME) {
+        main_menu();
+        render();
+        return;
+    }
     int dt = lesser(100, greater(0, milliseconds));
-    if(panel != BATTLE) {
+    int old_pier = pier_state();
+    timer = timer >= 60000 ? 6000 : timer+dt;
+    if(panel == BATTLE && (mode == VICTORY || mode == DEFEAT)) {
+        if(button == E0_OK || button == E0_BACK) settle_fight();
+    } else if(panel != BATTLE) {
         if(panel == SKILLS) skill_error = greater(0, skill_error - dt);
         navigate(button);
     } else if(button == E0_BACK && mode != VICTORY && mode != DEFEAT && mode != EXITING) {
         menu = 0;
+        paused_at = BATTLE;
         panel = PAUSE;
     } else {
         anim = (anim + dt) % 58880;
         elapsed = lesser(60000, elapsed + dt);
         advance(button);
     }
-    render();
+    if(button || !old_pier || old_pier != pier_state()) render();
 }
 
 int e0_exit_requested(void) {
@@ -993,4 +2220,3 @@ int e0_active(void) {
     return panel == BATTLE && mode != CHOICE &&
            mode != DEFEAT && mode != VICTORY && mode != EXITING;
 }
-

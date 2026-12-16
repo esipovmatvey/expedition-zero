@@ -4,10 +4,9 @@ App(
     apptype=FlipperAppType.EXTERNAL,
     entry_point="expedition_zero_app",
     requires=["gui"],
-    stack_size=2048,
-    fap_version=(0, 5),
+    stack_size=3072,
+    fap_version=(0, 11),
     fap_category="Games",
-    fap_description="One-bit turn-based duel with timed parries and dodges.",
+    fap_description="Chart a path home for the survivors. A one-bit adventure with timed battles and music.",
     fap_icon="expedition.png",
 )
-
